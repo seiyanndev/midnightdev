@@ -1,0 +1,6 @@
+playwright
+numpy
+faster-whisper
+librosa
+soundfile
+av<16

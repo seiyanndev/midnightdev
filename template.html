@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>coding lyric video</title>
+<style>
+@font-face { font-family: "JBM"; src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "JBM"; src: url("assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "JBM"; src: url("assets/fonts/jetbrains-mono-latin-400-italic.woff2") format("woff2"); font-style: italic; }
+
+/* ---------- themes ---------- */
+:root, .theme-dark {
+  --bg: #1e1e1e; --chrome: #181818; --chrome2: #252526; --border: #2b2b2b;
+  --fg: #d4d4d4; --dim: #6e7681; --linehl: rgba(255,255,255,0.045);
+  --kw: #569cd6; --ctrl: #c586c0; --var: #9cdcfe; --fn: #dcdcaa; --str: #ce9178;
+  --com: #6a9955; --type: #4ec9b0; --num: #b5cea8;
+  --b1: #ffd700; --b2: #da70d6; --b3: #179fff;
+  --status: #007acc; --accent: #0078d4; --glow: rgba(206,145,120,0.55);
+}
+.theme-dracula {
+  --bg: #282a36; --chrome: #21222c; --chrome2: #191a21; --border: #343746;
+  --fg: #f8f8f2; --dim: #6272a4; --linehl: rgba(255,255,255,0.05);
+  --kw: #ff79c6; --ctrl: #ff79c6; --var: #f8f8f2; --fn: #50fa7b; --str: #f1fa8c;
+  --com: #6272a4; --type: #8be9fd; --num: #bd93f9;
+  --b1: #f8f8f2; --b2: #ff79c6; --b3: #8be9fd;
+  --status: #bd93f9; --accent: #ff79c6; --glow: rgba(241,250,140,0.5);
+}
+.theme-matrix {
+  --bg: #020a04; --chrome: #010703; --chrome2: #031008; --border: #0b2a14;
+  --fg: #7dff9a; --dim: #1f6b33; --linehl: rgba(0,255,90,0.06);
+  --kw: #2bff6a; --ctrl: #00e05a; --var: #a8ffbf; --fn: #d4ffde; --str: #eaffef;
+  --com: #1f8a3e; --type: #5dffa0; --num: #a8ffbf;
+  --b1: #7dff9a; --b2: #2bff6a; --b3: #d4ffde;
+  --status: #0a5c24; --accent: #2bff6a; --glow: rgba(60,255,120,0.7);
+}
+
+html, body { margin: 0; padding: 0; background: #000; }
+body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
+
+#stage { position: absolute; inset: 0; background: #000; perspective: 2100px; perspective-origin: 50% 42%; overflow: hidden; }
+#vignette { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.035) 0%, rgba(0,0,0,0) 55%); }
+
+#caption { position: absolute; left: 0; right: 0; top: 120px; text-align: center; color: #fff; }
+#caption .song { font-size: 46px; font-weight: 700; letter-spacing: -0.5px; }
+#caption .artist { font-size: 28px; color: #8b949e; margin-top: 10px; }
+#caption .pill { display: inline-block; margin-top: 22px; font-size: 22px; color: #9da5b4; border: 1px solid #30363d; border-radius: 999px; padding: 6px 18px; }
+
+#monitor { position: absolute; left: 50%; top: 330px; width: 940px; height: 1360px; margin-left: -470px;
+  transform-style: preserve-3d; border-radius: 22px; background: #0a0a0a;
+  box-shadow: 0 0 0 10px #111, 0 0 0 12px #222, 0 60px 160px rgba(0,0,0,0.9); }
+#screen { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+#sheen { position: absolute; inset: 0; pointer-events: none; border-radius: 20px;
+  background: linear-gradient(100deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 18%, rgba(255,255,255,0) 80%, rgba(255,255,255,0.05) 100%); }
+#glow { position: absolute; inset: -60px; z-index: -1; border-radius: 80px; filter: blur(60px); background: var(--accent); opacity: 0.12; }
+
+.titlebar { height: 54px; background: var(--chrome); display: flex; align-items: center; padding: 0 22px; color: var(--dim); font-size: 19px; border-bottom: 1px solid var(--border); }
+.dots span { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 10px; }
+.titlebar .t { flex: 1; text-align: center; margin-right: 80px; }
+.main { flex: 1; display: flex; min-height: 0; }
+.activity { width: 62px; background: var(--chrome); border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; padding-top: 18px; gap: 28px; }
+.activity i { display: block; width: 28px; height: 28px; border: 3px solid var(--dim); border-radius: 6px; opacity: 0.7; }
+.activity i.on { border-color: var(--fg); opacity: 1; }
+.editor-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.tabs { height: 56px; background: var(--chrome); display: flex; border-bottom: 1px solid var(--border); }
+.tab { display: flex; align-items: center; gap: 12px; padding: 0 24px; font-size: 20px; color: var(--dim); border-right: 1px solid var(--border); }
+.tab.active { background: var(--bg); color: var(--fg); border-top: 3px solid var(--accent); }
+.tab .ts { font-weight: 700; color: #3178c6; font-size: 17px; }
+.theme-dracula .tab .ts, .theme-matrix .tab .ts { color: var(--type); }
+.crumbs { height: 40px; display: flex; align-items: center; padding-left: 24px; font-size: 17px; color: var(--dim); }
+
+.editor { position: relative; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 46px); }
+#scroller { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.ln { position: relative; display: flex; font-size: 34px; line-height: 54px; }
+.ln .gut { width: 92px; flex: none; text-align: right; padding-right: 26px; color: #4a4f57; box-sizing: border-box; }
+.ln.active .gut { color: #c6c6c6; }
+.ln .content { flex: 1; min-width: 0; padding-right: 74px; color: var(--fg); white-space: pre-wrap; word-break: break-word; position: relative; }
+.ln.active { background: var(--linehl); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(255,255,255,0.05); }
+.ln.old .content { opacity: 0.62; }
+.ln .guide { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.09); }
+.ln.active .s { text-shadow: 0 0 18px var(--glow); }
+
+.k { color: var(--kw); } .c { color: var(--ctrl); } .v { color: var(--var); } .f { color: var(--fn); }
+.s { color: var(--str); } .m { color: var(--com); font-style: italic; } .y { color: var(--type); } .n { color: var(--num); }
+.p { color: var(--fg); } .b1 { color: var(--b1); } .b2 { color: var(--b2); } .b3 { color: var(--b3); }
+
+.cursor { display: inline-block; width: 0; height: 42px; vertical-align: -9px; position: relative; }
+.cursor::after { content: ""; position: absolute; left: -1px; top: 0; width: 3px; height: 42px; background: #aeafad; }
+.cursor.off::after { opacity: 0; }
+
+#minimap { position: absolute; right: 8px; top: 8px; width: 56px; }
+#minimap div { height: 3px; margin-bottom: 3px; border-radius: 1px; opacity: 0.55; }
+#minimap .vp { position: absolute; left: -4px; right: -4px; background: rgba(255,255,255,0.06); height: 120px; margin: 0; opacity: 1; }
+
+#suggest { position: absolute; display: none; min-width: 380px; background: var(--chrome2); border: 1px solid #454545; border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6); font-size: 24px; padding: 4px 0; z-index: 5; }
+#suggest .it { display: flex; align-items: center; gap: 14px; padding: 6px 16px; color: var(--fg); }
+#suggest .it.sel { background: #04395e; outline: 1px solid #0078d4; outline-offset: -1px; }
+.theme-dracula #suggest .it.sel { background: #44475a; outline-color: var(--accent); }
+.theme-matrix #suggest .it.sel { background: #06331a; outline-color: var(--accent); }
+#suggest .ic { font-size: 16px; color: var(--dim); border: 1px solid var(--dim); border-radius: 3px; padding: 0 4px; }
+#suggest b { color: #2aaaff; font-weight: 700; }
+.theme-dracula #suggest b, .theme-matrix #suggest b { color: var(--accent); }
+#suggest .hint { margin-left: auto; font-size: 17px; color: var(--dim); }
+
+.panel { height: 300px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; }
+.ptabs { display: flex; gap: 34px; padding: 12px 24px 8px; font-size: 17px; color: var(--dim); letter-spacing: 0.5px; }
+.ptabs .on { color: var(--fg); border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+#term { flex: 1; padding: 6px 24px; font-size: 22px; line-height: 34px; color: var(--fg); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+#term .ok { color: #3fb950; } #term .dimt { color: var(--dim); } #term .err { color: #f85149; } #term .out { color: #e6edf3; } #term .pr { color: #3fb950; }
+.theme-matrix #term .out { color: var(--fg); }
+
+.statusbar { height: 40px; background: var(--status); color: #fff; display: flex; align-items: center; gap: 26px; padding: 0 20px; font-size: 18px; }
+.statusbar .sp { flex: 1; }
+
+#reflect { position: absolute; left: 50%; top: 1740px; width: 900px; height: 120px; margin-left: -450px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--accent) 0%, rgba(0,0,0,0) 70%); opacity: 0.12; filter: blur(30px); }
+#fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="vignette"></div>
+  <div id="caption"><div class="song"></div><div class="artist"></div><div class="pill"></div></div>
+  <div id="reflect"></div>
+  <div id="monitor">
+    <div id="glow"></div>
+    <div id="screen">
+      <div class="titlebar"><div class="dots"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div><div class="t" id="wintitle"></div></div>
+      <div class="main">
+        <div class="activity"><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="editor-col">
+          <div class="tabs"><div class="tab active"><span class="ts">TS</span><span id="tabname"></span><span style="opacity:.6">×</span></div><div class="tab"><span class="ts" style="color:#e8a03b">{}</span>package.json</div></div>
+          <div class="crumbs" id="crumbs"></div>
+          <div class="editor" id="editor">
+            <div id="scroller"></div>
+            <div id="minimap"></div>
+            <div id="suggest"></div>
+          </div>
+          <div class="panel">
+            <div class="ptabs"><span>PROBLEMS</span><span>OUTPUT</span><span>DEBUG CONSOLE</span><span class="on">TERMINAL</span></div>
+            <div id="term"></div>
+          </div>
+        </div>
+      </div>
+      <div class="statusbar"><span>⎇ main*</span><span>⊗ 0  ⚠ 0</span><span class="sp"></span><span id="lncol"></span><span>Spaces: 2</span><span>UTF-8</span><span>TypeScript</span></div>
+    </div>
+    <div id="sheen"></div>
+  </div>
+  <div id="fade"></div>
+</div>
+
+<script>
+/* ============================================================
+   Coding lyric video renderer.
+   init(song) once, then renderAt(seconds) draws one exact frame.
+   Everything is a pure function of t, so frames are deterministic.
+   ============================================================ */
+let S = null, DOC = [], LYR = [], TERM_EVENTS = [], DUR = 0;
+const KW = new Set("const let var function class new true false null undefined typeof void this async interface type as".split(" "));
+const CTRL = new Set("return if else await throw for while import from export default try catch break of in yield".split(" "));
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x,0,1); return x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2; };
+
+function camel(str, n) {
+  const w = str.toLowerCase().replace(/[^a-z0-9\s]/g,"").split(/\s+/).filter(Boolean).slice(0, n||2);
+  if (!w.length) return "line";
+  let s = w.map((x,i)=> i ? x[0].toUpperCase()+x.slice(1) : x).join("");
+  if (/^[0-9]/.test(s)) s = "_" + s;
+  return s;
+}
+const q = s => s.replace(/\\/g,"\\\\").replace(/"/g,'\\"');
+
+/* how each "as" style wraps a lyric: [prefix, suffix] around the lyric text */
+function wrap(L) {
+  const v = L.var || camel(L.text);
+  const obj = L.obj || "me";
+  switch (L.as) {
+    case "comment": return ["// ", ""];
+    case "let":     return [`let ${v}: string = "`, `";`];
+    case "log":     return [`console.log("`, `");`];
+    case "await":   return [`await ${obj}.${L.method||"say"}("`, `");`];
+    case "return":  return [`return "`, `";`];
+    case "throw":   return [`throw new Error("`, `");`];
+    case "if":      return [`if (${L.cond||"you.leave()"}) cry("`, `");`];
+    case "push":    return [`${obj}.push("`, `");`];
+    case "const":
+    default:        return [`const ${v} = "`, `";`];
+  }
+}
+
+function init(song) {
+  S = song;
+  document.body.className = "theme-" + (song.theme || "dark");
+  const file = song.filename || (camel(song.title||"song",3).replace(/[A-Z]/g,m=>"_"+m.toLowerCase()) + ".ts");
+  const fn = song.fn || camel(song.title || "play", 3);
+  document.querySelector("#caption .song").textContent = song.title || "";
+  document.querySelector("#caption .artist").textContent = song.artist || "";
+  const pill = document.querySelector("#caption .pill");
+  pill.textContent = song.tagline || "";
+  pill.style.display = song.tagline ? "inline-block" : "none";
+  if (song.hideCaption) document.getElementById("caption").style.display = "none";
+  document.getElementById("wintitle").textContent = `${file} — lyrics — Visual Studio Code`;
+  document.getElementById("tabname").textContent = file;
+  document.getElementById("crumbs").textContent = `src › ${file} › ${fn}`;
+
+  const lines = song.lines.slice().sort((a,b)=>a.t-b.t);
+  DOC = [];
+  const head = song.header || [`import { heart, you } from "./memories";`, ``, `// ${song.title||""}${song.artist? " — "+song.artist : ""}`, `export async function ${fn}() {`];
+  head.forEach(h => DOC.push({ text: h, indent: 0, static: true }));
+  lines.forEach((L, i) => {
+    const next = lines[i+1];
+    let full, ls, le;
+    if (L.code != null) { full = L.code; ls = 0; le = full.length; }
+    else { const [p, sfx] = wrap(L); full = p + L.text + sfx; ls = p.length; le = ls + L.text.length; }
+    const gap = next ? next.t - L.t : 3;
+    const want = L.d != null ? L.d : Math.min(gap - 0.25, 0.055 * (le - ls) + 0.45);
+    const d = Math.max(0.35, want);
+    const obj = { text: full, ls, le, t0: L.t, t1: L.t + d, indent: L.indent != null ? L.indent : 1, raw: L.code != null, L };
+    DOC.push(obj); LYR.push(obj);
+    if (L.as === "log" || L.as === "await" || L.as === "push") TERM_EVENTS.push({ t: obj.t1 + 0.12, html: `<span class="out">${esc(L.text)}</span>` });
+    if (L.as === "throw") TERM_EVENTS.push({ t: obj.t1 + 0.12, html: `<span class="err">Uncaught Error: ${esc(L.text)}</span>` });
+    if (L.term) TERM_EVENTS.push({ t: obj.t1 + 0.12, html: `<span class="out">${esc(L.term)}</span>` });
+  });
+  const foot = song.footer || [`}`, ``, `${fn}();`];
+  foot.forEach(h => DOC.push({ text: h, indent: 0, static: true }));
+
+  const last = LYR[LYR.length-1];
+  DUR = song.duration || (last ? last.t1 + 2.5 : 10);
+  S.file = file;
+
+  // all words in song, for autocomplete decoys
+  S.words = [...new Set(lines.filter(l=>l.text).flatMap(l => l.text.split(/\s+/)).map(w=>w.replace(/[^A-Za-z']/g,"")).filter(w=>w.length>2))];
+  return { duration: DUR };
+}
+
+/* ---------- syntax highlighting ---------- */
+function highlight(src, depth0) {
+  let out = "", i = 0, depth = depth0;
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|`(?:[^`\\]|\\.)*`?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|([()[\]{}])|(\s+)|(.)/gm;
+  let m, prevSig = "";
+  while ((m = re.exec(src))) {
+    const [tok, com, str, num, word, br, ws, other] = m;
+    if (com) out += `<span class="m">${esc(com)}</span>`;
+    else if (str) out += `<span class="s">${esc(str)}</span>`;
+    else if (num) out += `<span class="n">${num}</span>`;
+    else if (word) {
+      const rest = src.slice(re.lastIndex);
+      let c = "v";
+      if (CTRL.has(word)) c = "c";
+      else if (KW.has(word)) c = "k";
+      else if (/^\s*\(/.test(rest)) c = "f";
+      else if (/^[A-Z]/.test(word)) c = "y";
+      out += `<span class="${c}">${word}</span>`;
+    } else if (br) {
+      if ("([{".includes(br)) { out += `<span class="b${depth%3+1}">${br}</span>`; depth++; }
+      else { depth = Math.max(0, depth-1); out += `<span class="b${depth%3+1}">${br}</span>`; }
+    } else if (ws) out += ws;
+    else out += `<span class="p">${esc(other)}</span>`;
+    if (!ws) prevSig = tok;
+  }
+  return { html: out, depth };
+}
+// insert cursor marker at plain-text offset k inside highlighted html
+function withCursor(src, k, depth, on) {
+  const CUR = "\u0001";
+  const h = highlight(src.slice(0,k) + CUR + src.slice(k), depth);
+  return { html: h.html.replace(CUR, `<span class="cursor${on?"":" off"}" id="cur"></span>`), depth: h.depth };
+}
+
+/* what is visible of a lyric line at time t */
+function lineState(o, t) {
+  if (t < o.t0) return null;
+  if (t >= o.t1) return { text: o.text, cur: o.text.length, done: true, prog: 1 };
+  const span = o.t1 - o.t0;
+  if (o.raw) { const n = Math.floor(o.text.length * clamp((t-o.t0)/span,0,1)); return { text: o.text.slice(0,n), cur: n, prog: n/o.text.length }; }
+  const pd = Math.min(0.28, span*0.22);              // time to type the code scaffold
+  const pre = o.text.slice(0, o.ls), lyr = o.text.slice(o.ls, o.le), suf = o.text.slice(o.le);
+  if (t < o.t0 + pd) {
+    const n = Math.ceil(pre.length * (t-o.t0)/pd);
+    return { text: pre.slice(0,n), cur: n, prog: 0 };
+  }
+  const p = clamp((t - o.t0 - pd) / (span - pd - 0.06), 0, 1);
+  const n = Math.floor(lyr.length * p);
+  return { text: pre + lyr.slice(0,n) + suf, cur: pre.length + n, prog: p, typed: lyr.slice(0,n), lyr };   // suffix auto-closed like VS Code
+}
+
+let lastLayoutKey = "";
+function renderAt(t) {
+  // ----- which lyric line is active -----
+  let ai = -1;
+  for (let i = 0; i < LYR.length; i++) if (t >= LYR[i].t0) ai = i;
+
+  // ----- build editor lines -----
+  let html = "", depth = 0, n = 0, activeDocIdx = -1, curLn = 1, curCol = 1, typing = false, sugg = null;
+  for (let di = 0; di < DOC.length; di++) {
+    const o = DOC[di];
+    let text, k = -1, cls = "";
+    if (o.static) { text = o.text; }
+    else {
+      const st = lineState(o, t);
+      if (!st) continue;
+      text = st.text;
+      const li = LYR.indexOf(o);
+      if (li === ai) { k = st.cur; cls = " active"; activeDocIdx = n; typing = !st.done;
+        if (o.L.suggest && st.typed != null && st.prog > 0.12 && st.prog < 0.85) sugg = st; }
+      else if (li < ai - 1) cls = " old";
+    }
+    n++;
+    const pad = "  ".repeat(o.indent);
+    let h;
+    const blinkOn = typing || (Math.floor(t * 1000 / 530) % 2 === 0);
+    if (k >= 0) h = withCursor(text, k, depth, blinkOn); else h = highlight(text, depth);
+    depth = h.depth;
+    const guides = o.indent ? `<span class="guide" style="left:${4}px"></span>` : "";
+    html += `<div class="ln${cls}" data-i="${n}"><div class="gut">${n}</div><div class="content" style="padding-left:${o.indent*2*20.4}px">${guides}${h.html}</div></div>`;
+    if (k >= 0) { curLn = n; curCol = pad.length + k + 1; }
+  }
+  const sc = document.getElementById("scroller");
+  sc.innerHTML = html;
+  document.getElementById("lncol").textContent = `Ln ${curLn}, Col ${curCol}`;
+
+  // ----- camera scroll: keep active line ~36% down the editor -----
+  const ed = document.getElementById("editor");
+  const anchor = ed.clientHeight * 0.40;
+  const rows = sc.children;
+  const topOf = idx => idx >= 0 && rows[idx] ? rows[idx].offsetTop : 0;
+  let y = 0;
+  if (activeDocIdx >= 0) {
+    const cur = Math.max(0, topOf(activeDocIdx) - anchor);
+    const prev = Math.max(0, topOf(activeDocIdx - 1) - anchor);
+    const e = ease((t - LYR[ai].t0) / 0.45);
+    y = prev + (cur - prev) * e;
+  }
+  sc.style.transform = `translateY(${-y}px)`;
+
+  // ----- minimap -----
+  let mm = "";
+  for (let i = 0; i < rows.length; i++) {
+    const len = rows[i].textContent.length - String(i+1).length;
+    mm += `<div style="width:${clamp(len*1.3,0,56)}px;background:${i===activeDocIdx?"var(--str)":"var(--dim)"}"></div>`;
+  }
+  document.getElementById("minimap").innerHTML = mm + `<div class="vp" style="top:${y/54*6}px"></div>`;
+
+  // ----- autocomplete popup -----
+  const sg = document.getElementById("suggest");
+  const curEl = document.getElementById("cur");
+  if (sugg && curEl) {
+    const typed = sugg.typed;
+    const partial = typed.split(/\s/).pop();
+    const restWords = sugg.lyr.slice(typed.length - partial.length).split(/\s+/);
+    const target = restWords[0] || "";
+    if (partial.length >= 1 && target.length > partial.length) {
+      const pool = S.words.filter(w => w.toLowerCase() !== target.toLowerCase().replace(/[^a-z']/g,""));
+      const seed = Math.abs(hash(target));
+      const decoys = [pool[seed % pool.length], pool[(seed*7+3) % pool.length], pool[(seed*13+5) % pool.length]].filter(Boolean);
+      const items = [target, ...new Set(decoys)].slice(0,4);
+      sg.innerHTML = items.map((w,i)=> `<div class="it${i?"":" sel"}"><span class="ic">abc</span><span>${i===0? `<b>${esc(w.slice(0,partial.length))}</b>${esc(w.slice(partial.length))}` : esc(w)}</span>${i?"":`<span class="hint">lyric</span>`}</div>`).join("");
+      const er = ed.getBoundingClientRect(), cr = curEl.getBoundingClientRect();
+      // monitor is 3D-transformed: convert using offset chain instead of client rects
+      const pos = offsetIn(curEl, ed);
+      sg.style.display = "block";
+      sg.style.left = clamp(pos.x - 20, 100, ed.clientWidth - 420) + "px";
+      sg.style.top = (pos.y - y + 56) + "px";
+    } else sg.style.display = "none";
+  } else sg.style.display = "none";
+
+  // ----- terminal -----
+  const tl = [
+    `<span class="pr">➜</span> <span style="color:#58a6ff">lyrics</span> <span class="dimt">git:(</span><span class="err">main</span><span class="dimt">)</span> npm run dev`,
+    `<span class="dimt">&gt; tsx watch src/${esc(S.file)}</span>`,
+    `<span class="ok">✓</span> <span class="dimt">watching for file changes…</span>`
+  ];
+  for (const ev of TERM_EVENTS) if (t >= ev.t) tl.push(ev.html);
+  document.getElementById("term").innerHTML = tl.slice(-6).map(l=>`<div>${l}</div>`).join("");
+
+  // ----- 3D camera + beat pulse -----
+  const cam = S.camera || {};
+  const tiltY = cam.tiltY != null ? cam.tiltY : -14, tiltX = cam.tiltX != null ? cam.tiltX : 9;
+  let pulse = 0;
+  if (S.bpm) { const bl = 60 / S.bpm; const ph = ((t - (S.beatOffset||0)) % bl + bl) % bl; pulse = Math.exp(-ph / 0.11); if (t < (S.beatOffset||0)) pulse = 0; }
+  const intro = ease(t / 1.1);
+  const ry = tiltY + 3.5*Math.sin(t*0.31) + (1-intro)*-18;
+  const rx = tiltX + 1.6*Math.sin(t*0.43 + 1);
+  const rz = 0.6*Math.sin(t*0.23);
+  const s = 0.94 + 0.05*(t/DUR) + 0.012*pulse*(cam.pulse!=null?cam.pulse:1) + (1-intro)*-0.08;
+  const ty = 8*Math.sin(t*0.37);
+  document.getElementById("monitor").style.transform = `translateY(${ty}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
+  document.getElementById("glow").style.opacity = 0.1 + 0.1*pulse;
+  document.getElementById("reflect").style.opacity = 0.1 + 0.08*pulse;
+  document.getElementById("caption").style.opacity = ease((t-0.3)/0.8);
+
+  // fade in / out
+  document.getElementById("fade").style.opacity = Math.max(1 - t/0.5, clamp((t - (DUR - 0.6))/0.6, 0, 1));
+  return true;
+}
+function offsetIn(el, root) { let x = 0, y = 0; while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x, y }; }
+function hash(s) { let h = 0; for (const c of s) h = (h*31 + c.charCodeAt(0))|0; return h; }
+</script>
+</body>
+</html>

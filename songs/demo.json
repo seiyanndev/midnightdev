@@ -1,0 +1,22 @@
+{
+  "title": "Midnight Commit",
+  "artist": "demo track",
+  "tagline": "lyrics, but make it code",
+  "filename": "midnight_commit.ts",
+  "theme": "dark",
+  "audio": "songs/demo_beat.wav",
+  "audioStart": 0,
+  "bpm": 88,
+  "beatOffset": 0,
+  "duration": 25,
+  "lines": [
+    { "t": 1.10,  "as": "comment", "text": "it's 2 a.m. and the screen is all I've got" },
+    { "t": 3.83,  "as": "const",   "var": "lastMessage", "text": "you said you'd call me back, you never did" },
+    { "t": 6.56,  "as": "log",     "text": "I read it twice, then I read it once again", "suggest": true },
+    { "t": 9.28,  "as": "let",     "var": "hope", "text": "maybe there's a bug in how I love" },
+    { "t": 12.01, "as": "await",   "obj": "heart", "method": "patch", "text": "I'll fix it up and push it to your heart", "suggest": true },
+    { "t": 14.74, "as": "log",     "text": "but every build I run just falls apart" },
+    { "t": 17.47, "as": "throw",   "text": "you're not here anymore" },
+    { "t": 20.19, "as": "return",  "text": "so I commit to letting you go" }
+  ]
+}

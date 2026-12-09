@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 tools/prepare.py:*)",
+      "Bash(python tools/prepare.py:*)",
+      "Bash(python3 render.py:*)",
+      "Bash(python render.py:*)",
+      "Bash(ffmpeg:*)",
+      "Bash(ffprobe:*)",
+      "Bash(ls:*)",
+      "Read(./**)",
+      "Edit(./songs/**)",
+      "Write(./songs/**)",
+      "Write(./out/**)"
+    ]
+  }
+}

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>code lyrics — macro style</title>
+<style>
+@font-face { font-family: "JBM"; src: url("assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "JBM"; src: url("assets/fonts/jetbrains-mono-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "JBM"; src: url("assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+  --bg: #0c111b; --band: rgba(72, 94, 140, 0.34);
+  --kw: #e06cf5; --punct: #8f9bb0; --str: #a5e66f; --num: #ff9e64; --type: #ff6b8b; --com: #5c6a82;
+  --p1: #ffd75e; --p2: #c678dd; --p3: #56c8e0;
+}
+.theme-ember  { --dust: 255,186,140; --subc: #f6e3d6; --bg: #120c0c; --band: rgba(140, 80, 60, 0.32); --kw: #ff6b6b; --str: #ffd166; --type: #ff8fab; }
+.theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
+html, body { margin: 0; background: #000; }
+body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
+
+#stage { position: absolute; inset: 0; background: radial-gradient(ellipse at 55% 42%, #131a28 0%, var(--bg) 45%, #05070b 100%); perspective: 1500px; overflow: hidden; }
+#rig { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+#canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+.row { position: absolute; left: 0; white-space: pre; font-size: 78px; font-weight: 700; height: 112px; line-height: 112px; }
+.row span { text-shadow: 0 0 var(--glow, 16px) color-mix(in srgb, currentColor 55%, transparent); }
+.gut { position: absolute; font-size: 54px; font-weight: 400; color: #3a4458; text-align: right; width: 140px; height: 112px; line-height: 112px; }
+.band { position: absolute; left: -4000px; width: 12000px; height: 112px; background: var(--band); }
+.refl { position: absolute; left: 0; white-space: pre; font-size: 78px; font-weight: 700; height: 112px; line-height: 112px;
+  transform: scaleY(-1); transform-origin: 50% 50%; opacity: 0.26; filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 75%); }
+.cursor { display: inline-block; width: 0; position: relative; }
+.cursor::after { content: ""; position: absolute; left: 2px; top: -66px; width: 9px; height: 84px; background: #f2f4f8; box-shadow: 0 0 18px rgba(255,255,255,0.6); }
+.cursor.off::after { opacity: 0; }
+.err { text-decoration: underline wavy #ff4d6d; text-decoration-thickness: 4px; text-underline-offset: 12px; color: #ff5c7a !important; }
+
+.chrome { position: absolute; font-size: 46px; font-weight: 400; color: #6b7791; white-space: pre; }
+.tabbar { position: absolute; left: -4000px; width: 12000px; height: 96px; background: #0a0e16; border-bottom: 2px solid #1c2433; }
+.tabact { position: absolute; height: 96px; line-height: 96px; padding: 0 40px; background: var(--bg); color: #c9d1e0; font-size: 46px; border-top: 5px solid var(--kw); }
+.dot { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #e5c07b; margin-right: 22px; vertical-align: 4px; }
+
+#term { position: absolute; box-sizing: border-box; background: #080b11; border: 2px solid #1f2a3c; border-radius: 18px; padding: 40px 56px; font-size: 64px; line-height: 100px; color: #c8d0de; }
+#term .g { color: #4ade80; font-weight: 700; } #term .d { color: #5d6b85; } #term .o { color: #fff; font-weight: 700; } #term .r { color: #ff5c7a; }
+
+#dof { position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(9px);
+  -webkit-mask-image: radial-gradient(ellipse 62% 17% at 56% 43%, rgba(0,0,0,0) 35%, rgba(0,0,0,1) 100%); }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 55% at 56% 43%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.78) 100%); }
+#fx { position: absolute; inset: 0; pointer-events: none; }
+#sub { position: absolute; left: 90px; right: 90px; top: 1430px; text-align: center; font-style: italic; font-weight: 400;
+  font-size: 50px; line-height: 70px; letter-spacing: 0.5px; color: var(--subc, #f3e6dc); white-space: normal;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--subc, #f3e6dc) 45%, transparent), 0 2px 6px rgba(0,0,0,0.9); }
+#sub .w { transition: none; }
+#fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="rig"><div id="canvas"></div></div>
+  <div id="dof"></div>
+  <div id="vig"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="sub"></div>
+  <div id="fade"></div>
+</div>
+<script>
+/* Macro "code lyrics" style: lyrics rewritten as code, typed in an extreme close-up
+   that follows the cursor, with depth of field, active-line band + reflection,
+   and a zoom-out to the terminal at the end. renderAt(t) is a pure function of t. */
+let S, LINES = [], DUR = 0, CW = 46.8, LH = 112, GUT = 180, OUT0 = 0, CLOSEUP = false, LAST0 = 0, FADE = 0.5;
+/* ---- mood presets: defaults only, anything set in the song JSON wins ---- */
+const MOODS = {
+  heartbreak: {
+    theme: "ember", ending: "closeup", fadeOut: 1.8, pushIn: 0.08,
+    camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.55, sway: 0.75 },
+    subtitles: false, reactive: 1,        // particles: "dust" is available but off
+  },
+};
+let ENV = null, PHR = [];
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x,0,1); return x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2; };
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hash(s){ let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed){ let a = seed || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const snake = s => s.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"") || "x";
+const pascal = s => s.toLowerCase().replace(/['’]/g,"").split(/[^a-z0-9]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join("") || "X";
+
+/* ---- automatic lyric -> code (used only when a line has no "code") ---- */
+function codify(text, lang, seed) {
+  const r = rng(seed);
+  const words = text.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(Boolean);
+  const groups = []; let i = 0;
+  while (i < words.length) { const n = [1,2,2,3][Math.floor(r()*4)]; groups.push(words.slice(i, i+n)); i += n; }
+  const id = g => { let s = g.join("_"); return /^[0-9]/.test(s) ? "_" + s : s; };
+  let out = "", open = 0;
+  const start = r();
+  if (start < 0.22) out = ".";
+  else if (start < 0.36) out = (lang === "python" ? "" : lang === "js" ? "const " : "let ") + id(groups.shift()||["x"]) + " = ";
+  else if (start < 0.46) out = "if ";
+  groups.forEach((g, k) => {
+    let tok = id(g);
+    const x = r();
+    if (k > 0) {
+      let c;
+      if (x < 0.30) c = ".";
+      else if (x < 0.45) c = "::";
+      else if (x < 0.66) { c = "("; open++; }
+      else if (x < 0.76 && open) c = ", ";
+      else if (x < 0.84) c = " >= ";
+      else if (x < 0.90) c = " && ";
+      else c = ".";
+      if (lang !== "rust" && c === "::") c = ".";
+      out += c;
+      if (c === "::" && r() < 0.55) tok = pascal(g.join(" "));
+    }
+    if (r() < 0.1 && g.length <= 2) tok = `"${g.join(" ").replace(/^./, m=>m.toUpperCase())}"`;
+    out += tok;
+    if (k === groups.length - 1 && r() < 0.5) { out += "("; open++; }
+  });
+  out += ")".repeat(open);
+  if (lang !== "python" && r() < 0.55) out += ";";
+  return out;
+}
+
+const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
+  "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
+const PAL = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
+
+function highlight(src, errWord) {
+  let out = "", depth = 0, m;
+  const re = /(\/\/.*$|#.*$)|("(?:[^"\\]|\\.)*"?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][\w]*!?)|(::|->|=>|>=|<=|&&|\|\||==)|([()[\]{}])|(\s+)|(.)/g;
+  while ((m = re.exec(src))) {
+    const [tok, com, str, num, word, op, br, ws, other] = m;
+    if (com) out += `<span style="color:var(--com)">${esc(com)}</span>`;
+    else if (str) out += `<span style="color:var(--str)">${esc(str)}</span>`;
+    else if (num) out += `<span style="color:var(--num)">${num}</span>`;
+    else if (word) {
+      const rest = src.slice(re.lastIndex), before = src.slice(0, m.index);
+      let col;
+      if (KW.has(word)) col = "var(--kw)";
+      else if (/!$/.test(word)) col = "#56d4e8";
+      else if (/^[A-Z]/.test(word)) col = "var(--type)";
+      else if (/^\s*\(/.test(rest)) col = PAL[hash(word) % 2 ? 1 : 4];
+      else col = PAL[hash(word) % PAL.length];
+      const cls = errWord && word === errWord ? ' class="err"' : "";
+      out += `<span${cls} style="color:${col}">${word}</span>`;
+    } else if (op) out += `<span style="color:var(--punct)">${esc(op)}</span>`;
+    else if (br) {
+      const open = "([{".includes(br);
+      if (!open) depth = Math.max(0, depth-1);
+      out += `<span style="color:var(--p${depth%3+1})">${br}</span>`;
+      if (open) depth++;
+    } else if (ws) out += ws;
+    else out += `<span style="color:var(--punct)">${esc(other)}</span>`;
+  }
+  return out;
+}
+
+function applyMood(song) {
+  const m = MOODS[song.mood];
+  if (!m) return;
+  for (const k in m) {
+    if (k === "camera") song.camera = Object.assign({}, m.camera, song.camera || {});
+    else if (song[k] == null) song[k] = m[k];
+  }
+}
+// loudness envelope, smoothed both ways so the camera never jitters
+function prepEnergy(e) {
+  if (!e || !e.v || !e.v.length) return null;
+  const sm = (a, k) => { const o = a.slice(); for (let i = 1; i < o.length; i++) o[i] = o[i-1] + (o[i] - o[i-1]) * k;
+                         for (let i = o.length - 2; i >= 0; i--) o[i] = o[i+1] + (o[i] - o[i+1]) * k; return o; };
+  return { rate: e.rate || 30, v: sm(e.v, 0.12), fast: sm(e.v, 0.45), hit: e.hit || [] };
+}
+function envAt(arr, t) {
+  if (!ENV || !arr || !arr.length) return 0.5;
+  const x = clamp(t * ENV.rate, 0, arr.length - 1), i = Math.floor(x), f = x - i;
+  return arr[i] + ((arr[Math.min(i + 1, arr.length - 1)]) - arr[i]) * f;
+}
+// subtitles: one phrase per lyric line; parts marked "cont" join the phrase before them
+function buildPhrases(lines) {
+  PHR = [];
+  lines.forEach(L => {
+    const words = (L.text || "").split(/\s+/).filter(Boolean);
+    if (!words.length) return;
+    const part = { t0: L.t0, t1: L.t1, words };
+    if (L.cont && PHR.length) PHR[PHR.length - 1].parts.push(part);
+    else PHR.push({ parts: [part] });
+  });
+  PHR.forEach((p, i) => { p.t0 = p.parts[0].t0; p.t1 = p.parts[p.parts.length - 1].t1; });
+  PHR.forEach((p, i) => { const n = PHR[i + 1]; p.out = n ? Math.min(n.t0 - 0.05, p.t1 + 1.6) : Infinity; });
+}
+function renderSub(t) {
+  const el = document.getElementById("sub");
+  if (!S.subtitles) { el.innerHTML = ""; return; }
+  const p = PHR.slice().reverse().find(p => t >= p.t0 - 0.15);
+  if (!p || t > p.out + 0.3) { el.innerHTML = ""; return; }
+  const a = Math.min(clamp((t - p.t0 + 0.15) / 0.3, 0, 1), clamp((p.out + 0.3 - t) / 0.3, 0, 1));
+  let html = "";
+  p.parts.forEach(pt => pt.words.forEach((w, k) => {
+    const wt = pt.t0 + (pt.t1 - pt.t0) * k / pt.words.length;           // word lights up as it is typed
+    const on = clamp((t - wt) / 0.18, 0, 1);
+    html += `<span class="w" style="opacity:${0.28 + 0.72 * on}">${esc(w.toLowerCase().replace(/^i(?=$|['’])/, "I"))}</span> `;
+  }));
+  el.style.opacity = a; el.innerHTML = html;
+}
+// floating dust: deterministic bokeh specks, brighter near the lit line and when the music swells
+let DUST = [];
+function buildDust() {
+  const r = rng(hash(S.title || "dust"));
+  DUST = Array.from({ length: 110 }, () => {
+    const z = r();                                  // 0 = far & sharp, 1 = near & big & blurry
+    return { x: r() * 1300 - 110, y: r() * 2100 - 90, z, vx: (r() - 0.5) * 14, vy: -6 - r() * 16 - z * 10,
+             ph: r() * 6.28, f: 0.25 + r() * 0.6, tw: r() * 6.28 };
+  });
+}
+function renderDust(t, e, focusY) {
+  const cv = document.getElementById("fx"), g = cv.getContext("2d");
+  g.clearRect(0, 0, 1080, 1920);
+  if (S.particles !== "dust") return;
+  const col = getComputedStyle(document.body).getPropertyValue("--dust").trim() || "255,200,160";
+  g.globalCompositeOperation = "lighter";
+  for (const d of DUST) {
+    const sp = 0.6 + 0.8 * d.z;
+    let x = d.x + d.vx * t * sp + Math.sin(t * d.f + d.ph) * (18 + 30 * d.z);
+    let y = d.y + d.vy * t * sp + Math.cos(t * d.f * 0.7 + d.ph) * (12 + 20 * d.z);
+    x = ((x + 110) % 1300 + 1300) % 1300 - 110; y = ((y + 90) % 2100 + 2100) % 2100 - 90;
+    const rad = 2 + d.z * d.z * 38;
+    const beam = Math.exp(-Math.pow((y - focusY) / 520, 2));                     // light falls on the code band
+    const twinkle = 0.75 + 0.25 * Math.sin(t * 2.3 + d.tw);
+    let a = (0.18 + 0.85 * beam) * (0.55 + 0.6 * e) * twinkle * (d.z > 0.75 ? 0.35 : 1);
+    const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+    grd.addColorStop(0, `rgba(${col},${a})`);
+    grd.addColorStop(d.z > 0.75 ? 0.55 : 0.25, `rgba(${col},${a * (d.z > 0.75 ? 0.6 : 0.35)})`);
+    grd.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = grd; g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
+  }
+  g.globalCompositeOperation = "source-over";
+}
+
+function init(song) {
+  S = song;
+  applyMood(song);
+  ENV = prepEnergy(song.energy);
+  document.body.className = "theme-" + (song.theme || "neon");
+  const lang = song.lang || "rust";
+  const ext = { rust: "rs", python: "py", js: "ts" }[lang] || "rs";
+  const fnName = snake(song.fn || song.title || "song");
+  const file = song.filename || `${fnName}.${ext}`;
+  S.file = file; S.fnName = fnName; S.lang = lang;
+
+  // measure monospace advance
+  const probe = document.createElement("span");
+  probe.className = "row"; probe.style.position = "absolute"; probe.style.visibility = "hidden";
+  probe.textContent = "x".repeat(100); document.body.appendChild(probe);
+  CW = probe.getBoundingClientRect().width / 100; probe.remove();
+
+  const lyr = song.lines.slice().sort((a,b)=>a.t-b.t);
+  const first = lyr.length ? lyr[0].t : 2;
+  // header lines, typed during the intro
+  const artist = snake(song.artist || "artist"), title = pascal(song.title || "Song");
+  const head = song.header || (lang === "rust"
+      ? [`use ${artist}::${title};`, `fn ${fnName}() -> Heart {`]
+      : lang === "python" ? [`from ${artist} import ${title}`, `def ${fnName}():`] : [`import { ${title} } from "${artist}";`, `function ${fnName}() {`]);
+  const hs = 0.25, he = Math.max(hs + 0.4, first - 0.15), hspan = (he - hs) / head.length;
+  LINES = head.map((code, i) => ({ code, indent: 0, t0: hs + i*hspan, t1: hs + (i+0.85)*hspan, header: true }));
+
+  const r = rng(hash((song.title||"") + (song.artist||"")));
+  lyr.forEach((L, i) => {
+    const next = lyr[i+1];
+    const code = L.code != null ? L.code : codify(L.text || "", lang, hash((L.text||"") + i));
+    const gap = next ? next.t - L.t : 2.4;
+    const d = L.d != null ? L.d : Math.max(0.35, Math.min(gap - 0.12, 0.075 * code.length + 0.25));
+    let indent = L.indent != null ? L.indent : 1 + Math.floor(r() * 3) + (code.startsWith(".") ? 1 : 0);
+    let errWord = null;
+    if (L.error === true || (L.error == null && song.autoErrors !== false && i % 5 === 3)) {
+      const ids = code.match(/[a-z_][a-z0-9_]{3,}/g) || []; errWord = ids[ids.length - 1] || null;
+    } else if (typeof L.error === "string") errWord = L.error;
+    LINES.push({ code, indent, t0: L.t, t1: L.t + d, errWord, out: L.print, text: L.text, cont: L.cont });
+  });
+  const lastL = LINES[LINES.length-1];
+  CLOSEUP = song.ending === "closeup";                      // stay on the last lyric, no zoom-out
+  LAST0 = lastL.t0;
+  if (!CLOSEUP) LINES.push({ code: lang === "python" ? "" : "}", indent: 0, t0: lastL.t1 + 0.1, t1: lastL.t1 + 0.25, closer: true });
+  OUT0 = CLOSEUP ? Infinity : lastL.t1 + 0.35;
+  buildPhrases(LINES.filter(o => !o.closer && !o.header));
+  buildDust();                                   // zoom-out start
+  FADE = song.fadeOut != null ? song.fadeOut : (CLOSEUP ? 1.4 : 0.5);
+  DUR = song.duration || OUT0 + (song.outro != null ? song.outro : 3.2);
+  return { duration: DUR };
+}
+
+function lineState(o, t) {
+  if (t < o.t0) return null;
+  const n = t >= o.t1 ? o.code.length : Math.floor(o.code.length * (t - o.t0) / (o.t1 - o.t0));
+  return { text: o.code.slice(0, n), n, done: t >= o.t1 };
+}
+// analytic cursor target in canvas coordinates
+const rowY = i => (i + 2) * LH;           // 2 rows reserved for tab bar + breadcrumb
+function cursorAt(t) {
+  let ai = 0;
+  for (let i = 0; i < LINES.length; i++) if (t >= LINES[i].t0) ai = i;
+  const o = LINES[ai], st = lineState(o, t);
+  const n = st ? st.n : 0;
+  return { i: ai, x: GUT + (o.indent * 4 + n) * CW, y: rowY(ai) + LH/2 };
+}
+// critically-damped-looking follow, computed as a weighted look-back (deterministic)
+function camAt(t) {
+  let sx = 0, sy = 0, sw = 0;
+  for (let k = 0; k < 36; k++) {
+    const tt = t - k / 60; if (tt < 0) break;
+    const w = Math.exp(-k / 60 / 0.16);
+    const c = cursorAt(tt); sx += c.x * w; sy += c.y * w; sw += w;
+  }
+  if (!sw) { const c = cursorAt(0); return { x: c.x, y: c.y }; }
+  return { x: sx / sw, y: sy / sw };
+}
+
+function renderAt(t) {
+  const cur = cursorAt(t);
+  let html = "";
+  // tab bar + breadcrumb rows
+  html += `<div class="tabbar" style="top:${-0.2*LH}px"></div>`;
+  html += `<div class="tabact" style="left:${GUT - 40}px;top:${-0.2*LH}px">${esc(S.file)}</div>`;
+  html += `<div class="chrome" style="left:${GUT + S.file.length*28 + 120}px;top:${-0.2*LH + 22}px"><span class="dot"></span>Cargo.toml</div>`;
+  html += `<div class="chrome" style="left:${GUT}px;top:${1.05*LH}px">src  ›  ${esc(S.file)}  ›  fn ${esc(S.fnName)}</div>`;
+
+  const zoomP = CLOSEUP ? 0 : ease((t - OUT0) / 1.6);
+  let lastShown = 0;
+  LINES.forEach((o, i) => {
+    const st = lineState(o, t); if (!st) return;
+    lastShown = i;
+    const y = rowY(i), x = GUT + o.indent * 4 * CW;
+    const active = i === cur.i && zoomP < 0.5;
+    const blink = !st.done || Math.floor(t * 1000 / 500) % 2 === 0;
+    let body = highlight(st.text, st.done ? o.errWord : null);
+    if (active) {
+      html += `<div class="band" style="top:${y}px"></div>`;
+      html += `<div class="refl" style="left:${x}px;top:${y + LH*0.78}px">${body}</div>`;
+      body += `<span class="cursor${blink ? "" : " off"}"></span>`;
+    }
+    const dist = Math.abs(i - cur.i);
+    const blur = (1 - zoomP) * Math.min(3.2, Math.max(0, dist - 1) * 1.1);
+    const op = active ? 1 : (1 - zoomP) * Math.max(0.55, 1 - dist * 0.09) + zoomP;
+    html += `<div class="gut" style="left:0;top:${y}px">${i+1}</div>`;
+    html += `<div class="row" style="left:${x}px;top:${y}px;opacity:${op};filter:blur(${blur}px)">${body}</div>`;
+  });
+
+  // terminal (outro)
+  const termY = rowY(LINES.length + 1);
+  if (zoomP > 0) {
+    const tl = [`<span class="g">$</span> cargo run --release`, `<span class="g">   Compiling</span> ${esc(S.fnName)} v0.1.0`, `<span class="g">    Finished</span> release [optimized]`, `<span class="g">     Running</span> <span class="d">target/release/${esc(S.fnName)}</span>`];
+    const outs = LINES.filter(o => o.out).map(o => `<span class="o">${esc(o.out)}</span>`);
+    const all = tl.concat(outs.length ? outs : (S.final ? [`<span class="o">${esc(S.final)}</span>`] : []));
+    const k = Math.floor(clamp((t - OUT0 - 0.6) / 0.28, 0, all.length));
+    const tw = Math.max(...LINES.map(o => GUT + (o.indent*4 + o.code.length) * CW)) - GUT;
+    html += `<div id="term" style="left:${GUT}px;width:${tw}px;top:${termY}px;opacity:${zoomP}">${all.slice(0, k).map(l=>`<div>${l}</div>`).join("") || "&nbsp;"}</div>`;
+  }
+  document.getElementById("canvas").innerHTML = html;
+
+  // ---- camera ----
+  const c = camAt(Math.min(t, OUT0));
+  let push = 1;
+  if (CLOSEUP) {                     // settle on the centre of the final line, fit it, then drift in slowly
+    const L = LINES[LINES.length - 1], w = L.code.length * CW;
+    const k = ease((t - L.t1) / 0.9);
+    c.x += (GUT + L.indent * 4 * CW + w * 0.40 - c.x) * k;
+    const fit = Math.min(1, 740 / w);
+    push = (1 + (fit - 1) * k) * (1 + (S.pushIn != null ? S.pushIn : 0.08) * ease((t - L.t1) / Math.max(0.5, DUR - L.t1)));
+  }
+  const cam = S.camera || {};
+  let pulse = 0;
+  if (S.bpm) { const bl = 60 / S.bpm; const ph = ((t - (S.beatOffset||0)) % bl + bl) % bl; pulse = t < (S.beatOffset||0) ? 0 : Math.exp(-ph / 0.1); }
+  // music reaction: e = smoothed loudness (0..1), hit = drum attack; no energy data -> fixed mid values
+  const R = ENV ? (S.reactive != null ? S.reactive : 1) : 0;
+  const e = ENV ? envAt(ENV.v, t) : 0.5, eF = ENV ? envAt(ENV.fast, t) : 0.5;
+  const hit = ENV ? clamp(envAt(ENV.hit, t) - 0.35, 0, 1) / 0.65 : 0;
+  if (R) pulse = pulse * (0.35 + 1.1 * eF) * (1 - R) + R * Math.max(pulse * (0.3 + 1.2 * eF), hit * 0.9);
+  const sway = (cam.sway != null ? cam.sway : 1) * (R ? 0.6 + 0.8 * e : 1);
+  document.getElementById("canvas").style.setProperty("--glow", `${(R ? 11 + 16 * eF : 16).toFixed(1)}px`);
+  // overview framing for the zoom-out: whole code + terminal
+  const maxW = Math.max(...LINES.map(o => GUT + (o.indent*4 + o.code.length) * CW));
+  const ovW = maxW + 60, ovH = termY + 6 * 100 + 140;
+  const sOv = Math.min(1000 / ovW, 1560 / ovH);
+  const s0 = (cam.zoom || 1) * (1 + 0.018 * pulse * (cam.pulse != null ? cam.pulse : 1));
+  const s = (s0 + (sOv - s0) * zoomP) * push;
+  const ax = 610 + (540 - 610) * zoomP, ay = 830 + (960 - 830) * zoomP;
+  const cx = c.x + (ovW / 2 - c.x) * zoomP, cy = c.y + (ovH / 2 - c.y) * zoomP;
+  const amt = 1 - zoomP * 0.7;
+  const rz = ((cam.roll != null ? cam.roll : -5) + 1.2 * sway * Math.sin(t * 0.5)) * amt;
+  const ry = ((cam.yaw != null ? cam.yaw : -16) + 4 * sway * Math.sin(t * 0.33 + 0.7)) * amt;
+  const rx = ((cam.pitch != null ? cam.pitch : 14) + 2.5 * sway * Math.sin(t * 0.41)) * amt;
+  document.getElementById("rig").style.transform = `translate(${ax}px, ${ay}px) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg)`;
+  document.getElementById("canvas").style.transform = `scale(${s}) translate(${-cx}px, ${-cy}px)`;
+  document.getElementById("dof").style.opacity = 1 - zoomP;
+  document.getElementById("vig").style.opacity = (1 - zoomP * 0.6) * (R ? 1.08 - 0.3 * e : 1);
+  renderDust(t, e, ay - 60);
+  renderSub(t);
+  document.getElementById("fade").style.opacity = Math.max(1 - t / 0.45, clamp((t - (DUR - FADE)) / FADE, 0, 1));
+  return true;
+}
+</script>
+</body>
+</html>

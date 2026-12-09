@@ -1,0 +1,82 @@
+# Code lyrics video generator
+
+Makes vertical 1080x1920 "code lyrics" videos for TikTok / Reels / Shorts: song lyrics rewritten as programming
+syntax and typed live in a code editor, synced to the music.
+
+Two styles (`"style"` in the song JSON):
+- **macro** (default): the viral look. Extreme close-up on the cursor, huge neon Rust/Python/TS code, 3D tilt,
+  depth-of-field blur, active-line band with reflection, red error squiggles, zoom-out to a terminal at the end.
+  Template: `template_macro.html`.
+- **wide**: a whole VS Code window on a tilted monitor, with lyrics inside strings, autocomplete popups and a terminal panel.
+  Template: `template.html`.
+
+## Main workflow
+The user drops a folder in `inbox/<name>/` (audio clip + `song.txt` with lyrics) and asks for the video.
+Follow the `code-lyrics-video` skill (`.claude/skills/code-lyrics-video/SKILL.md`): prepare → write code → preview → render → post kit.
+On Windows, use `python` instead of `python3` in every command.
+
+## Setup (once)
+`python install.py` installs the packages and Chromium, checks ffmpeg, and downloads the speech model.
+
+## Manual details (reference)
+1. Get: song title, artist, the audio file, the clip window (start/end seconds, keep it 15–40 s), and the lyrics
+   for that clip with the time each line starts. The user supplies the lyrics; don't look up copyrighted lyrics.
+   - With an `.lrc` file: `python3 tools/lrc_to_song.py lyrics.lrc --audio <file> --start S --end E --title ... --artist ... --bpm N -o songs/<name>.json`,
+     then add `"style": "macro"` and rewrite each line's `code` by hand (step 2).
+   - Without timestamps: give each line a start time. Ask the user, or space the lines one per bar (`4*60/bpm` s) as a draft.
+2. **Rewrite every lyric line as code yourself** and put it in `"code"`. This is what makes the videos good:
+   - Keep every word of the lyric, in order, so it can still be read/sung along. Turn words into snake_case identifiers
+     and join them with code syntax: `.method(`, `::`, `(…)`, `, `, `>=`, `&&`, `?;`, `|x|`, `-> Type`.
+   - Long lyric lines get split into 2 code lines (e.g. `you::said(youd_call_me_back)` / `.you_never(did);`), each with its own time.
+   - Mix the shapes: method chains starting with `.`, `Type::Name` paths, `Err(...)`, `if ... {`, `let x = ...`, closures.
+   - Names of people/places/months → PascalCase types or `"strings"`. Emotional words → `Err(...)`, `panic!`, `.unwrap()`.
+   - Mark 2–3 painful words with `"error": "the_identifier"` (red squiggle). Set `"autoErrors": false` when you do this.
+   - Set `"print"` on the final line to show it as program output in the terminal at the end.
+   - `indent` (0–4) makes the staircase shape. Indent `.method` continuation lines one more than the line above.
+   (If `code` is missing, the template auto-generates one, but hand-written lines look much better.)
+3. Preview: `python3 render.py songs/<name>.json --preview 2,8,14` → look at the PNGs in `out/`. Fix timing, code and indents.
+4. Render: `python3 render.py songs/<name>.json` → `out/<name>.mp4`. The macro style takes ~13 s of render per second of video at 30 fps.
+
+## Moods and music reaction (macro)
+- `"mood": "heartbreak"` fills in defaults: ember theme, slow camera with a soft pulse, no particles (`"particles": "dust"` adds floating dust),
+  close-up ending (`"ending": "closeup"`: no zoom-out, the camera settles on the last lyric and fades, `"fadeOut"` seconds).
+  Anything set in the JSON overrides the preset. Add new moods to `MOODS` in `template_macro.html`.
+- `"energy"` (written by `tools/energy.py`, run automatically by prepare.py) makes the pulse, glow, camera sway, vignette and
+  dust follow the song's loudness and drum hits. `"reactive": 0` turns that off. Older song files: run `python3 tools/energy.py songs/<name>.json`.
+- `"subtitles": true` shows the plain lyric under the code, words lighting up as they're typed (off by default).
+  Split parts of one lyric line carry `"cont": true` so they show as one phrase.
+
+## Song JSON (macro)
+```json
+{
+  "style": "macro", "title": "Midnight Commit", "artist": "demo track",
+  "lang": "rust",                 // rust | python | js  (sets header line, file extension, keywords)
+  "theme": "neon",                // neon | ember | ice
+  "audio": "songs/demo_beat.wav", "audioStart": 0,   // audioStart = second in the audio where the clip starts
+  "bpm": 88, "beatOffset": 0,     // zoom pulse on the beat (optional)
+  "duration": 25,                 // optional; default = last line + 3.5 s outro
+  "outro": 3.2,                   // seconds for the zoom-out to the terminal
+  "autoErrors": false,
+  "camera": { "zoom": 1, "roll": -5, "yaw": -16, "pitch": 14, "pulse": 1 },
+  "header": ["use demo_track::MidnightCommit;", "fn midnight_commit() -> Heart {"],   // optional, typed during intro
+  "lines": [
+    { "t": 1.10, "code": "its_2am.and(the_screen)", "indent": 1 },
+    { "t": 2.46, "code": ".is(all_ive_got);", "indent": 1 },
+    { "t": 16.1, "code": ".just::falls_apart()?;", "indent": 2, "error": "falls_apart" },
+    { "t": 20.2, "code": "letting_you_go);", "indent": 3, "print": "so I commit to letting you go" }
+  ]
+}
+```
+- `t` = when typing starts (seconds into the clip). Start ~0.1 s before the words are sung. `d` = typing duration (optional).
+- The header (`use artist::Title; fn title() -> Heart {`) types itself in before the first line. Leave ~1 s for it.
+
+Wide-style fields (`as`, `text`, `suggest`, …) are covered in the first demo: `songs/demo.json`.
+
+## Copyright
+Only use songs the user has rights to (their own, royalty-free, AI-generated, or licensed). Commercial songs
+get Content ID claims on YouTube and get muted on TikTok. Never fetch or type out copyrighted lyrics yourself.
+
+## Files
+- `render.py` runs headless Chromium frame by frame and pipes the frames to ffmpeg, then adds the audio. `--preview`, `--fps`, `--from/--to`.
+- `tools/lrc_to_song.py` converts `.lrc` to a song JSON. `tools/make_demo_beat.py` makes a royalty-free test beat.
+- `songs/demo_macro.json` is the reference example of the macro style.

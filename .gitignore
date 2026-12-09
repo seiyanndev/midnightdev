@@ -1,0 +1,13 @@
+out/
+node_modules/
+__pycache__/
+# song audio in inbox/ is usually copyrighted: keep it local
+inbox/*/*.mp3
+inbox/*/*.wav
+inbox/*/*.m4a
+inbox/*/*.flac
+inbox/*/*.ogg
+inbox/*/*.aac
+inbox/*/*.opus
+inbox/*/*.webm
+inbox/*/*.mp4

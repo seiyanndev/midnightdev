@@ -1,0 +1,95 @@
+{
+  "style": "macro",
+  "title": "Midnight Commit",
+  "artist": "demo track",
+  "lang": "rust",
+  "theme": "neon",
+  "audio": "songs/demo_beat.wav",
+  "audioStart": 0,
+  "bpm": 88,
+  "beatOffset": 0,
+  "duration": 25,
+  "autoErrors": false,
+  "lines": [
+    {
+      "t": 1.1,
+      "code": "its_2am.and(the_screen)",
+      "indent": 1
+    },
+    {
+      "t": 2.46,
+      "code": ".is(all_ive_got);",
+      "indent": 1
+    },
+    {
+      "t": 3.83,
+      "code": "you::said(youd_call_me_back)",
+      "indent": 1
+    },
+    {
+      "t": 5.19,
+      "code": ".you_never(did);",
+      "indent": 2,
+      "error": false
+    },
+    {
+      "t": 6.55,
+      "code": "i.read_it(twice).then(|i|",
+      "indent": 1
+    },
+    {
+      "t": 7.92,
+      "code": "i.read_it(once::Again));",
+      "indent": 3
+    },
+    {
+      "t": 9.28,
+      "code": "maybe(theres_a_bug)",
+      "indent": 1
+    },
+    {
+      "t": 10.65,
+      "code": ".in(how_i::Love);",
+      "indent": 2
+    },
+    {
+      "t": 12.01,
+      "code": "ill.fix_it_up()",
+      "indent": 1,
+      "error": false
+    },
+    {
+      "t": 13.37,
+      "code": ".and_push(it.to(your_heart));",
+      "indent": 2
+    },
+    {
+      "t": 14.74,
+      "code": "but(every_build_i_run)",
+      "indent": 1
+    },
+    {
+      "t": 16.1,
+      "code": ".just::falls_apart()?;",
+      "indent": 2,
+      "error": "falls_apart"
+    },
+    {
+      "t": 17.46,
+      "code": "Err(youre_not_here_anymore)",
+      "indent": 1,
+      "error": "youre_not_here_anymore"
+    },
+    {
+      "t": 18.83,
+      "code": "so_i.commit_to(",
+      "indent": 1
+    },
+    {
+      "t": 20.19,
+      "code": "letting_you_go);",
+      "indent": 3,
+      "print": "so I commit to letting you go"
+    }
+  ]
+}

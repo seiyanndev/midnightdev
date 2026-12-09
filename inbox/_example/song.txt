@@ -1,0 +1,14 @@
+title: Song Title
+artist: Artist Name
+# Everything below is optional. Delete the # to use a line.
+# start: 0:45        # only if the audio is the FULL song: where your clip starts
+# end: 1:10          #   ...and where it ends (keep clips 15-40 s)
+# lang: rust         # rust | python | js
+# mood: heartbreak   # sets look + camera + effects for the song's mood (see CLAUDE.md)
+# theme: neon        # neon | ember | ice
+# style: macro       # macro (close-up) | wide (whole VS Code window)
+# language: en       # language of the vocals, helps timing (en, tl, id, ...)
+---
+paste the lyrics of THIS clip here
+one sung line per line
+[Chorus] markers and blank lines are ignored
