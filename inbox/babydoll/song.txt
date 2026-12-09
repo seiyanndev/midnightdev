@@ -1,0 +1,18 @@
+title: Babydoll
+artist:
+start: 1:41.6
+end: 2:17.5
+lang: rust
+style: macro
+language: en
+---
+If someone's gonna hurt me
+If someone's gonna tear my world in two
+If someone's gonna wreck me
+Believe me, baby
+That someone's gotta be you
+If you're gonna leave me broken-hearted
+Then maybe, baby, we should just get started
+'Cause that someone's gotta be
+That someone's gotta be, gotta be
+That someone's gotta be you
