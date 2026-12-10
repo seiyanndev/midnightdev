@@ -42,6 +42,9 @@ On Windows, use `python` instead of `python3` in every command.
   close-up ending (`"ending": "closeup"`: no zoom-out, the camera settles on the last lyric and fades, `"fadeOut"` seconds).
 - `"mood": "devotion"`: steady, certain love ("I'll always be there"). Magnolia theme (blush/cream on plum), calm camera,
   firm beat pulse, close-up ending where the last line brightens and holds (`"endGlow"`) before the fade.
+- `"mood": "yearning"`: wanting someone you don't have yet (crush, pining, "pick me"). Violet theme (hot pink/violet), the
+  strongest beat pulse, a small punch on drum hits, camera slowly leans in (`"leanIn"`), close-up ending with glow.
+  Put `"flash": true` on the hook lines: they glow up as they start typing.
   Anything set in the JSON overrides the preset. Add new moods to `MOODS` in `template_macro.html`.
 - `"energy"` (written by `tools/energy.py`, run automatically by prepare.py) makes the pulse, glow, camera sway, vignette and
   dust follow the song's loudness and drum hits. `"reactive": 0` turns that off. Older song files: run `python3 tools/energy.py songs/<name>.json`.
@@ -53,7 +56,7 @@ On Windows, use `python` instead of `python3` in every command.
 {
   "style": "macro", "title": "Midnight Commit", "artist": "demo track",
   "lang": "rust",                 // rust | python | js  (sets header line, file extension, keywords)
-  "theme": "neon",                // neon | ember | ice | magnolia
+  "theme": "neon",                // neon | ember | ice | magnolia | violet
   "audio": "songs/demo_beat.wav", "audioStart": 0,   // audioStart = second in the audio where the clip starts
   "bpm": 88, "beatOffset": 0,     // zoom pulse on the beat (optional)
   "duration": 25,                 // optional; default = last line + 3.5 s outro

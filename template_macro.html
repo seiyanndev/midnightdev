@@ -17,6 +17,9 @@
 .theme-magnolia { --dust: 255,214,224; --subc: #fff0f4; --bg: #140a13; --halo: #2c1526; --band: rgba(214, 130, 170, 0.26);
   --kw: #ff8fbf; --punct: #b8a1b3; --str: #ffe4c4; --num: #ffc8a2; --type: #f6b3d0; --com: #7a6275;
   --p1: #ffd6e0; --p2: #f0a8d0; --p3: #ffe8cc; }
+.theme-violet { --dust: 230,170,255; --subc: #f6e8ff; --bg: #0d0717; --halo: #221035; --band: rgba(170, 90, 230, 0.28);
+  --kw: #ff4fa3; --punct: #a99bc4; --str: #ffd1f0; --num: #ffb37a; --type: #ff7ab8; --com: #6a5a85;
+  --p1: #ff9de2; --p2: #b48cff; --p3: #7ee0ff; }
 .theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
 html, body { margin: 0; background: #000; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
@@ -77,6 +80,11 @@ const MOODS = {
     camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.55, sway: 0.75 },
     subtitles: false, reactive: 1,        // particles: "dust" is available but off
   },
+  yearning: {                             // wanting someone you don't have yet: urgent beat, camera leans in, hook lines flash
+    theme: "violet", ending: "closeup", fadeOut: 1.5, pushIn: 0.06, endGlow: 0.8, leanIn: 0.10, hitPunch: 1,
+    camera: { roll: -5, yaw: -16, pitch: 13, pulse: 1.6, sway: 0.9 },
+    subtitles: false, reactive: 1,
+  },
   devotion: {                             // steady, certain love: firm beat, calm camera, last line glows before the fade
     theme: "magnolia", ending: "closeup", fadeOut: 1.6, pushIn: 0.05, endGlow: 1,
     camera: { roll: -3, yaw: -12, pitch: 11, pulse: 1.25, sway: 0.45 },
@@ -132,7 +140,7 @@ function codify(text, lang, seed) {
 const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
   "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
 const PAL0 = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
-const THEME_PAL = { magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
+const THEME_PAL = { violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
 let PAL = PAL0;
 
 function highlight(src, errWord) {
@@ -285,7 +293,7 @@ function init(song) {
     if (L.error === true || (L.error == null && song.autoErrors !== false && i % 5 === 3)) {
       const ids = code.match(/[a-z_][a-z0-9_]{3,}/g) || []; errWord = ids[ids.length - 1] || null;
     } else if (typeof L.error === "string") errWord = L.error;
-    LINES.push({ code, indent, t0: L.t, t1: L.t + d, errWord, out: L.print, text: L.text, cont: L.cont });
+    LINES.push({ code, indent, t0: L.t, t1: L.t + d, errWord, out: L.print, text: L.text, cont: L.cont, flash: L.flash });
   });
   const lastL = LINES[LINES.length-1];
   CLOSEUP = song.ending === "closeup";                      // stay on the last lyric, no zoom-out
@@ -373,7 +381,7 @@ function renderAt(t) {
   if (CLOSEUP) {                     // settle on the centre of the final line, fit it, then drift in slowly
     const L = LINES[LINES.length - 1], w = L.code.length * CW;
     const k = ease((t - L.t1) / 0.9);
-    c.x += (GUT + L.indent * 4 * CW + w * 0.40 - c.x) * k;
+    c.x += (GUT + L.indent * 4 * CW + w * (w > 1000 ? 0.40 : 0.52) - c.x) * k;   // long lines sit left of centre to offset the tilt
     const fit = Math.min(1, 740 / w);
     push = (1 + (fit - 1) * k) * (1 + (S.pushIn != null ? S.pushIn : 0.08) * ease((t - L.t1) / Math.max(0.5, DUR - L.t1)));
   }
@@ -388,18 +396,24 @@ function renderAt(t) {
   const sway = (cam.sway != null ? cam.sway : 1) * (R ? 0.6 + 0.8 * e : 1);
   const lastT1 = LINES.length ? LINES[LINES.length - 1].t1 : DUR;
   const endG = CLOSEUP && S.endGlow ? S.endGlow * ease((t - lastT1) / 0.6) : 0;
-  document.getElementById("canvas").style.setProperty("--glow", `${((R ? 11 + 16 * eF : 16) + 20 * endG).toFixed(1)}px`);
-  document.getElementById("canvas").style.filter = endG ? `brightness(${(1 + 0.18 * endG).toFixed(3)})` : "";
+  // hook flash: a line with "flash": true glows up as it starts typing, then settles
+  let fl = 0;
+  for (const o of LINES) if (o.flash && t >= o.t0 - 0.05) fl = Math.max(fl, Math.exp(-(t - o.t0 + 0.05) / 0.4));
+  const lift = Math.max(endG, fl);
+  document.getElementById("canvas").style.setProperty("--glow", `${((R ? 11 + 16 * eF : 16) + 20 * endG + 26 * fl).toFixed(1)}px`);
+  document.getElementById("canvas").style.filter = lift ? `brightness(${(1 + 0.18 * endG + 0.32 * fl).toFixed(3)})` : "";
+  const punch = (S.hitPunch || 0) * hit;
   // overview framing for the zoom-out: whole code + terminal
   const maxW = Math.max(...LINES.map(o => GUT + (o.indent*4 + o.code.length) * CW));
   const ovW = maxW + 60, ovH = termY + 6 * 100 + 140;
   const sOv = Math.min(1000 / ovW, 1560 / ovH);
-  const s0 = (cam.zoom || 1) * (1 + 0.018 * pulse * (cam.pulse != null ? cam.pulse : 1));
+  const lean = 1 + (S.leanIn || 0) * ease(t / Math.max(1, LAST0 || DUR));      // slowly pushes closer over the song
+  const s0 = (cam.zoom || 1) * lean * (1 + 0.018 * pulse * (cam.pulse != null ? cam.pulse : 1) + 0.012 * fl);
   const s = (s0 + (sOv - s0) * zoomP) * push;
   const ax = 610 + (540 - 610) * zoomP, ay = 830 + (960 - 830) * zoomP;
   const cx = c.x + (ovW / 2 - c.x) * zoomP, cy = c.y + (ovH / 2 - c.y) * zoomP;
   const amt = 1 - zoomP * 0.7;
-  const rz = ((cam.roll != null ? cam.roll : -5) + 1.2 * sway * Math.sin(t * 0.5)) * amt;
+  const rz = ((cam.roll != null ? cam.roll : -5) + 1.2 * sway * Math.sin(t * 0.5) + 0.5 * punch * Math.sin(t * 37)) * amt;
   const ry = ((cam.yaw != null ? cam.yaw : -16) + 4 * sway * Math.sin(t * 0.33 + 0.7)) * amt;
   const rx = ((cam.pitch != null ? cam.pitch : 14) + 2.5 * sway * Math.sin(t * 0.41)) * amt;
   document.getElementById("rig").style.transform = `translate(${ax}px, ${ay}px) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg)`;
