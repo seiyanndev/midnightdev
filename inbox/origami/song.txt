@@ -1,0 +1,18 @@
+title: Origami
+artist:
+start: 1:02.9
+end: 1:59.9
+lang: rust
+mood: hopeful
+style: macro
+language: en
+---
+There's another way
+Apart from this misery and it's got me
+Wondering exactly what I'm missing
+Take a look at me
+Crumpled up on the floor feeling lonely
+Honestly, something is wrong with me
+I'll face the night deep in starlight
+Shadows unwind deep in starlight
+I'll face the night

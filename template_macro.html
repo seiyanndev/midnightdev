@@ -23,6 +23,9 @@
 .theme-toxin { --dust: 190,255,120; --subc: #eaffd0; --bg: #060905; --halo: #102010; --band: rgba(120, 200, 60, 0.20);
   --kw: #b6ff3b; --punct: #7c8a72; --str: #e8ff9a; --num: #ffd84a; --type: #7dffb0; --com: #6f8a62;
   --p1: #c6ff4a; --p2: #6dffa0; --p3: #f4ff8a; }
+.theme-dusk { --dust: 255,226,160; --subc: #f3f0ff; --bg: #070a14; --halo: #121a30; --band: rgba(120, 140, 220, 0.26);
+  --kw: #9fb4ff; --punct: #8c94b0; --str: #ffe6a8; --num: #ffc48a; --type: #ffd27a; --com: #6a7392;
+  --p1: #ffe6a8; --p2: #b9c6ff; --p3: #ffd0e8; }
 .theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
 html, body { margin: 0; background: #000; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
@@ -54,6 +57,8 @@ body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", mono
 #dof { position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(9px);
   -webkit-mask-image: radial-gradient(ellipse 62% 17% at 56% 43%, rgba(0,0,0,0) 35%, rgba(0,0,0,1) 100%); }
 #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 55% at 56% 43%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.78) 100%); }
+#rise { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(ellipse 80% 45% at 56% 44%, rgba(255, 205, 130, 0.42) 0%, rgba(255, 170, 110, 0.12) 45%, rgba(0,0,0,0) 75%); }
 #fx { position: absolute; inset: 0; pointer-events: none; }
 #sub { position: absolute; left: 90px; right: 90px; top: 1430px; text-align: center; font-style: italic; font-weight: 400;
   font-size: 50px; line-height: 70px; letter-spacing: 0.5px; color: var(--subc, #f3e6dc); white-space: normal;
@@ -67,6 +72,7 @@ body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", mono
   <div id="rig"><div id="canvas"></div></div>
   <div id="dof"></div>
   <div id="vig"></div>
+  <div id="rise"></div>
   <canvas id="fx" width="1080" height="1920"></canvas>
   <div id="sub"></div>
   <div id="fade"></div>
@@ -82,6 +88,11 @@ const MOODS = {
     theme: "ember", ending: "closeup", fadeOut: 1.8, pushIn: 0.08,
     camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.55, sway: 0.75 },
     subtitles: false, reactive: 1,        // particles: "dust" is available but off
+  },
+  hopeful: {                              // low to hopeful: soft camera, and from "riseAt" the scene warms like light coming in
+    theme: "dusk", ending: "closeup", fadeOut: 2.0, pushIn: 0.07, endGlow: 0.9,
+    camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.6, sway: 0.7 },
+    subtitles: false, reactive: 1,
   },
   unraveled: {                            // toxic, coming apart: uneasy camera, glitches on hits and painful words, glitch-out ending
     theme: "toxin", ending: "closeup", fadeOut: 0.35, pushIn: 0.04, glitch: 0.45, glitchOut: 0.8,
@@ -148,7 +159,7 @@ function codify(text, lang, seed) {
 const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
   "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
 const PAL0 = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
-const THEME_PAL = { toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
+const THEME_PAL = { dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
 let PAL = PAL0;
 
 function highlight(src, errWord) {
@@ -407,7 +418,9 @@ function renderAt(t) {
   // hook flash: a line with "flash": true glows up as it starts typing, then settles
   let fl = 0;
   for (const o of LINES) if (o.flash && t >= o.t0 - 0.05) fl = Math.max(fl, Math.exp(-(t - o.t0 + 0.05) / 0.4));
-  const lift = Math.max(endG, fl);
+  const rise = S.riseAt != null ? ease((t - S.riseAt) / (S.riseDur || 3.5)) : 0;   // 0 before the turn, 1 after
+  document.getElementById("rise").style.opacity = (rise * (0.75 + 0.25 * e)).toFixed(3);
+  const lift = Math.max(endG, fl, rise * 0.4);
   // glitch: colour split + jitter on drum hits, right after an error line finishes, and in the glitch-out ending
   let gl = 0;
   if (S.glitch) {
@@ -419,7 +432,7 @@ function renderAt(t) {
   }
   const GL = gl > 0.04 ? (() => { const r2 = rng(Math.floor(t * 30) * 31 + 7); return { dx: (r2() - 0.5) * 34 * gl, dy: (r2() - 0.5) * 10 * gl, sp: 4 + 14 * gl }; })() : null;
   document.getElementById("canvas").style.setProperty("--glow", `${((R ? 11 + 16 * eF : 16) + 20 * endG + 26 * fl).toFixed(1)}px`);
-  document.getElementById("canvas").style.filter = (lift ? `brightness(${(1 + 0.18 * endG + 0.32 * fl).toFixed(3)}) ` : "")
+  document.getElementById("canvas").style.filter = (lift ? `brightness(${(1 + 0.18 * endG + 0.32 * fl + 0.10 * rise).toFixed(3)}) ` : "")
     + (GL ? `drop-shadow(${GL.sp.toFixed(1)}px 0 0 rgba(255,30,80,0.75)) drop-shadow(${(-GL.sp).toFixed(1)}px 0 0 rgba(0,240,255,0.6))` : "");
   const punch = (S.hitPunch || 0) * hit;
   // overview framing for the zoom-out: whole code + terminal
@@ -439,7 +452,7 @@ function renderAt(t) {
   document.getElementById("rig").style.transform = `translate(${ax + jx}px, ${ay + jy}px) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg)`;
   document.getElementById("canvas").style.transform = `scale(${s}) translate(${-cx}px, ${-cy}px)`;
   document.getElementById("dof").style.opacity = 1 - zoomP;
-  document.getElementById("vig").style.opacity = (1 - zoomP * 0.6) * (R ? 1.08 - 0.3 * e : 1);
+  document.getElementById("vig").style.opacity = (1 - zoomP * 0.6) * (R ? 1.08 - 0.3 * e : 1) * (1 - 0.3 * rise);
   renderDust(t, e, ay - 60);
   renderSub(t);
   document.getElementById("fade").style.opacity = Math.max(1 - t / 0.45, clamp((t - (DUR - FADE)) / FADE, 0, 1));

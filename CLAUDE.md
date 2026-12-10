@@ -48,6 +48,9 @@ On Windows, use `python` instead of `python3` in every command.
 - `"mood": "unraveled"`: toxic, anxious, falling apart. Toxin theme (acid green), uneasy swaying camera, red/cyan
   glitches on drum hits and right after each error line (`"glitch"`), and the last line glitches out and cuts to black
   (`"glitchOut"` seconds). Leave the final line unfinished (e.g. `never_be(`) for the cut.
+- `"mood": "hopeful"`: low to hopeful ("I'll get through this"). Dusk theme (pale blue + starlight gold on navy), soft
+  camera. Set `"riseAt"` to the second the song turns hopeful: from there a warm glow fades in, the edges lift and the
+  code brightens (`"riseDur"` seconds, default 3.5). Flash the turning line.
   Anything set in the JSON overrides the preset. Add new moods to `MOODS` in `template_macro.html`.
 - `"energy"` (written by `tools/energy.py`, run automatically by prepare.py) makes the pulse, glow, camera sway, vignette and
   dust follow the song's loudness and drum hits. `"reactive": 0` turns that off. Older song files: run `python3 tools/energy.py songs/<name>.json`.
@@ -59,7 +62,7 @@ On Windows, use `python` instead of `python3` in every command.
 {
   "style": "macro", "title": "Midnight Commit", "artist": "demo track",
   "lang": "rust",                 // rust | python | js  (sets header line, file extension, keywords)
-  "theme": "neon",                // neon | ember | ice | magnolia | violet | toxin
+  "theme": "neon",                // neon | ember | ice | magnolia | violet | toxin | dusk
   "audio": "songs/demo_beat.wav", "audioStart": 0,   // audioStart = second in the audio where the clip starts
   "bpm": 88, "beatOffset": 0,     // zoom pulse on the beat (optional)
   "duration": 25,                 // optional; default = last line + 3.5 s outro
