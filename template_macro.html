@@ -14,11 +14,14 @@
   --p1: #ffd75e; --p2: #c678dd; --p3: #56c8e0;
 }
 .theme-ember  { --dust: 255,186,140; --subc: #f6e3d6; --bg: #120c0c; --band: rgba(140, 80, 60, 0.32); --kw: #ff6b6b; --str: #ffd166; --type: #ff8fab; }
+.theme-magnolia { --dust: 255,214,224; --subc: #fff0f4; --bg: #140a13; --halo: #2c1526; --band: rgba(214, 130, 170, 0.26);
+  --kw: #ff8fbf; --punct: #b8a1b3; --str: #ffe4c4; --num: #ffc8a2; --type: #f6b3d0; --com: #7a6275;
+  --p1: #ffd6e0; --p2: #f0a8d0; --p3: #ffe8cc; }
 .theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
 html, body { margin: 0; background: #000; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
 
-#stage { position: absolute; inset: 0; background: radial-gradient(ellipse at 55% 42%, #131a28 0%, var(--bg) 45%, #05070b 100%); perspective: 1500px; overflow: hidden; }
+#stage { position: absolute; inset: 0; background: radial-gradient(ellipse at 55% 42%, var(--halo, #131a28) 0%, var(--bg) 45%, #05070b 100%); perspective: 1500px; overflow: hidden; }
 #rig { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
 #canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
@@ -74,6 +77,11 @@ const MOODS = {
     camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.55, sway: 0.75 },
     subtitles: false, reactive: 1,        // particles: "dust" is available but off
   },
+  devotion: {                             // steady, certain love: firm beat, calm camera, last line glows before the fade
+    theme: "magnolia", ending: "closeup", fadeOut: 1.6, pushIn: 0.05, endGlow: 1,
+    camera: { roll: -3, yaw: -12, pitch: 11, pulse: 1.25, sway: 0.45 },
+    subtitles: false, reactive: 1,
+  },
 };
 let ENV = null, PHR = [];
 const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
@@ -123,7 +131,9 @@ function codify(text, lang, seed) {
 
 const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
   "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
-const PAL = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
+const PAL0 = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
+const THEME_PAL = { magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
+let PAL = PAL0;
 
 function highlight(src, errWord) {
   let out = "", depth = 0, m;
@@ -241,6 +251,7 @@ function init(song) {
   applyMood(song);
   ENV = prepEnergy(song.energy);
   document.body.className = "theme-" + (song.theme || "neon");
+  PAL = THEME_PAL[song.theme] || PAL0;
   const lang = song.lang || "rust";
   const ext = { rust: "rs", python: "py", js: "ts" }[lang] || "rs";
   const fnName = snake(song.fn || song.title || "song");
@@ -375,7 +386,10 @@ function renderAt(t) {
   const hit = ENV ? clamp(envAt(ENV.hit, t) - 0.35, 0, 1) / 0.65 : 0;
   if (R) pulse = pulse * (0.35 + 1.1 * eF) * (1 - R) + R * Math.max(pulse * (0.3 + 1.2 * eF), hit * 0.9);
   const sway = (cam.sway != null ? cam.sway : 1) * (R ? 0.6 + 0.8 * e : 1);
-  document.getElementById("canvas").style.setProperty("--glow", `${(R ? 11 + 16 * eF : 16).toFixed(1)}px`);
+  const lastT1 = LINES.length ? LINES[LINES.length - 1].t1 : DUR;
+  const endG = CLOSEUP && S.endGlow ? S.endGlow * ease((t - lastT1) / 0.6) : 0;
+  document.getElementById("canvas").style.setProperty("--glow", `${((R ? 11 + 16 * eF : 16) + 20 * endG).toFixed(1)}px`);
+  document.getElementById("canvas").style.filter = endG ? `brightness(${(1 + 0.18 * endG).toFixed(3)})` : "";
   // overview framing for the zoom-out: whole code + terminal
   const maxW = Math.max(...LINES.map(o => GUT + (o.indent*4 + o.code.length) * CW));
   const ovW = maxW + 60, ovH = termY + 6 * 100 + 140;
