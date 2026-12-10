@@ -1,7 +1,7 @@
 title: Bubbly
 artist: Colbie Caillat
-start: 0:00
-end: 0:30
+start: 1:15.6
+end: 1:50.6
 lang: rust
 mood: giddy
 style: macro
