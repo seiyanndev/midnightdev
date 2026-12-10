@@ -4,8 +4,8 @@ artist: Artist Name
 # start: 0:45        # only if the audio is the FULL song: where your clip starts
 # end: 1:10          #   ...and where it ends (keep clips 15-40 s)
 # lang: rust         # rust | python | js
-# mood: heartbreak   # heartbreak | devotion | yearning: look + camera + effects for the song's mood
-# theme: neon        # neon | ember | ice | magnolia | violet
+# mood: heartbreak   # heartbreak | devotion | yearning | unraveled: look + camera + effects for the song's mood
+# theme: neon        # neon | ember | ice | magnolia | violet | toxin
 # style: macro       # macro (close-up) | wide (whole VS Code window)
 # language: en       # language of the vocals, helps timing (en, tl, id, ...)
 ---

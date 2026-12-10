@@ -20,6 +20,9 @@
 .theme-violet { --dust: 230,170,255; --subc: #f6e8ff; --bg: #0d0717; --halo: #221035; --band: rgba(170, 90, 230, 0.28);
   --kw: #ff4fa3; --punct: #a99bc4; --str: #ffd1f0; --num: #ffb37a; --type: #ff7ab8; --com: #6a5a85;
   --p1: #ff9de2; --p2: #b48cff; --p3: #7ee0ff; }
+.theme-toxin { --dust: 190,255,120; --subc: #eaffd0; --bg: #060905; --halo: #102010; --band: rgba(120, 200, 60, 0.20);
+  --kw: #b6ff3b; --punct: #7c8a72; --str: #e8ff9a; --num: #ffd84a; --type: #7dffb0; --com: #6f8a62;
+  --p1: #c6ff4a; --p2: #6dffa0; --p3: #f4ff8a; }
 .theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
 html, body { margin: 0; background: #000; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
@@ -79,6 +82,11 @@ const MOODS = {
     theme: "ember", ending: "closeup", fadeOut: 1.8, pushIn: 0.08,
     camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.55, sway: 0.75 },
     subtitles: false, reactive: 1,        // particles: "dust" is available but off
+  },
+  unraveled: {                            // toxic, coming apart: uneasy camera, glitches on hits and painful words, glitch-out ending
+    theme: "toxin", ending: "closeup", fadeOut: 0.35, pushIn: 0.04, glitch: 0.45, glitchOut: 0.8,
+    camera: { roll: -6, yaw: -17, pitch: 14, pulse: 0.9, sway: 1.35 },
+    subtitles: false, reactive: 1,
   },
   yearning: {                             // wanting someone you don't have yet: urgent beat, camera leans in, hook lines flash
     theme: "violet", ending: "closeup", fadeOut: 1.5, pushIn: 0.06, endGlow: 0.8, leanIn: 0.10, hitPunch: 1,
@@ -140,7 +148,7 @@ function codify(text, lang, seed) {
 const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
   "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
 const PAL0 = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
-const THEME_PAL = { violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
+const THEME_PAL = { toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
 let PAL = PAL0;
 
 function highlight(src, errWord) {
@@ -400,8 +408,19 @@ function renderAt(t) {
   let fl = 0;
   for (const o of LINES) if (o.flash && t >= o.t0 - 0.05) fl = Math.max(fl, Math.exp(-(t - o.t0 + 0.05) / 0.4));
   const lift = Math.max(endG, fl);
+  // glitch: colour split + jitter on drum hits, right after an error line finishes, and in the glitch-out ending
+  let gl = 0;
+  if (S.glitch) {
+    const fr = Math.floor(t * 30), rr = rng(fr * 7919 + 13);
+    if (hit > 0.75 && rr() < 0.25) gl = Math.max(gl, 0.3 + 0.5 * hit);       // only the strongest hits, now and then
+    for (const o of LINES) if (o.errWord && t >= o.t1 && t < o.t1 + 0.25) gl = Math.max(gl, 0.8 * (1 - (t - o.t1) / 0.25) * (0.5 + 0.5 * rr()));
+    if (S.glitchOut && CLOSEUP) { const g0 = DUR - FADE - S.glitchOut; if (t > g0) gl = Math.max(gl, ((t - g0) / S.glitchOut) * (0.4 + 0.9 * rr())); }
+    gl *= S.glitch;
+  }
+  const GL = gl > 0.04 ? (() => { const r2 = rng(Math.floor(t * 30) * 31 + 7); return { dx: (r2() - 0.5) * 34 * gl, dy: (r2() - 0.5) * 10 * gl, sp: 4 + 14 * gl }; })() : null;
   document.getElementById("canvas").style.setProperty("--glow", `${((R ? 11 + 16 * eF : 16) + 20 * endG + 26 * fl).toFixed(1)}px`);
-  document.getElementById("canvas").style.filter = lift ? `brightness(${(1 + 0.18 * endG + 0.32 * fl).toFixed(3)})` : "";
+  document.getElementById("canvas").style.filter = (lift ? `brightness(${(1 + 0.18 * endG + 0.32 * fl).toFixed(3)}) ` : "")
+    + (GL ? `drop-shadow(${GL.sp.toFixed(1)}px 0 0 rgba(255,30,80,0.75)) drop-shadow(${(-GL.sp).toFixed(1)}px 0 0 rgba(0,240,255,0.6))` : "");
   const punch = (S.hitPunch || 0) * hit;
   // overview framing for the zoom-out: whole code + terminal
   const maxW = Math.max(...LINES.map(o => GUT + (o.indent*4 + o.code.length) * CW));
@@ -416,7 +435,8 @@ function renderAt(t) {
   const rz = ((cam.roll != null ? cam.roll : -5) + 1.2 * sway * Math.sin(t * 0.5) + 0.5 * punch * Math.sin(t * 37)) * amt;
   const ry = ((cam.yaw != null ? cam.yaw : -16) + 4 * sway * Math.sin(t * 0.33 + 0.7)) * amt;
   const rx = ((cam.pitch != null ? cam.pitch : 14) + 2.5 * sway * Math.sin(t * 0.41)) * amt;
-  document.getElementById("rig").style.transform = `translate(${ax}px, ${ay}px) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg)`;
+  const jx = GL ? GL.dx : 0, jy = GL ? GL.dy : 0;
+  document.getElementById("rig").style.transform = `translate(${ax + jx}px, ${ay + jy}px) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg)`;
   document.getElementById("canvas").style.transform = `scale(${s}) translate(${-cx}px, ${-cy}px)`;
   document.getElementById("dof").style.opacity = 1 - zoomP;
   document.getElementById("vig").style.opacity = (1 - zoomP * 0.6) * (R ? 1.08 - 0.3 * e : 1);
