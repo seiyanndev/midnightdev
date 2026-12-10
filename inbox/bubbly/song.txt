@@ -1,0 +1,16 @@
+title: Bubbly
+artist: Colbie Caillat
+start: 0:00
+end: 0:30
+lang: rust
+mood: giddy
+style: macro
+language: en
+---
+But what am I gonna say?
+When you make me feel this way
+I just, mm
+And it starts in my toes, makes me crinkle my nose
+Wherever it goes I always know
+That you make me smile, please, stay for a while now
+Just take your time wherever you go

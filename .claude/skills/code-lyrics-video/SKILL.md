@@ -5,6 +5,11 @@ description: Make a vertical "code lyrics" video (lyrics rewritten as code, type
 
 # Make a code-lyrics video from inbox/<name>
 
+If the user pastes a YouTube / YouTube Music link instead of an audio file, run
+`python3 tools/fetch_audio.py "<link>" [--name <name>] [--mood <mood>]` first: it downloads `inbox/<name>/audio.mp3` and
+writes song.txt with title/artist. If it fails (YouTube blocks many server networks, and label music videos often refuse
+them), ask the user to upload the MP3 instead.
+
 Work from the project root. Do every step without stopping to ask, unless a step below says to ask.
 If the user didn't name a folder, process every folder in `inbox/` (skip `_example`) that has no `out/<name>.mp4` yet.
 
@@ -21,7 +26,7 @@ and prints a report. Read the report:
 
 ## 1b. Pick the mood
 If song.txt has no `mood:`, read the lyrics and the tempo and set `"mood"` in the JSON yourself. Available: `heartbreak`
-(sad, longing, breakup, slow ballads), `devotion` (steady love, loyalty, "nothing can break us"), `yearning` (crush, pining, wanting someone who is with someone else; mark 2-3 hook lines `"flash": true`), `unraveled` (toxic, anxious, self-destructive, "poison", "falling apart"), `hopeful` (sad start that turns hopeful; set `"riseAt"` to the turn). For a mood that has no preset yet, leave `"mood"` out and pick `theme` by hand.
+(sad, longing, breakup, slow ballads), `devotion` (steady love, loyalty, "nothing can break us"), `yearning` (crush, pining, wanting someone who is with someone else; mark 2-3 hook lines `"flash": true`), `unraveled` (toxic, anxious, self-destructive, "poison", "falling apart"), `hopeful` (sad start that turns hopeful; set `"riseAt"` to the turn), `giddy` (light, happy, sweet love, butterflies). For a mood that has no preset yet, leave `"mood"` out and pick `theme` by hand.
 The mood preset only fills defaults; any field set in the JSON wins.
 
 ## 2. Write the code for every line (the most important step)

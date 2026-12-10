@@ -4,3 +4,4 @@ faster-whisper
 librosa
 soundfile
 av<16
+yt-dlp

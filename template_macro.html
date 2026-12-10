@@ -26,6 +26,9 @@
 .theme-dusk { --dust: 255,226,160; --subc: #f3f0ff; --bg: #070a14; --halo: #121a30; --band: rgba(120, 140, 220, 0.26);
   --kw: #9fb4ff; --punct: #8c94b0; --str: #ffe6a8; --num: #ffc48a; --type: #ffd27a; --com: #6a7392;
   --p1: #ffe6a8; --p2: #b9c6ff; --p3: #ffd0e8; }
+.theme-honey { --dust: 255,214,150; --subc: #fff3e0; --bg: #110a06; --halo: #2a1a0e; --band: rgba(240, 160, 90, 0.24);
+  --kw: #ff9a6b; --punct: #b39c88; --str: #ffe3a3; --num: #ffc06b; --type: #ffb6a3; --com: #7d6656;
+  --p1: #ffe3a3; --p2: #ffb6a3; --p3: #fff0d0; }
 .theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
 html, body { margin: 0; background: #000; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
@@ -94,6 +97,11 @@ const MOODS = {
     camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.6, sway: 0.7 },
     subtitles: false, reactive: 1,
   },
+  giddy: {                                // light, happy, butterflies: warm from the start, the code bounces on the beat
+    theme: "honey", ending: "closeup", fadeOut: 1.4, pushIn: 0.06, endGlow: 0.9, warmth: 0.55, bounce: 1,
+    camera: { roll: -3, yaw: -13, pitch: 11, pulse: 1.1, sway: 0.6 },
+    subtitles: false, reactive: 1,
+  },
   unraveled: {                            // toxic, coming apart: uneasy camera, glitches on hits and painful words, glitch-out ending
     theme: "toxin", ending: "closeup", fadeOut: 0.35, pushIn: 0.04, glitch: 0.45, glitchOut: 0.8,
     camera: { roll: -6, yaw: -17, pitch: 14, pulse: 0.9, sway: 1.35 },
@@ -159,7 +167,7 @@ function codify(text, lang, seed) {
 const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
   "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
 const PAL0 = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
-const THEME_PAL = { dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
+const THEME_PAL = { honey: ["#ffe3a3", "#ff9a6b", "#ffc9d6", "#fff0d0", "#ffc06b", "#ffb6a3", "#f6d6ff"], dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
 let PAL = PAL0;
 
 function highlight(src, errWord) {
@@ -418,7 +426,8 @@ function renderAt(t) {
   // hook flash: a line with "flash": true glows up as it starts typing, then settles
   let fl = 0;
   for (const o of LINES) if (o.flash && t >= o.t0 - 0.05) fl = Math.max(fl, Math.exp(-(t - o.t0 + 0.05) / 0.4));
-  const rise = S.riseAt != null ? ease((t - S.riseAt) / (S.riseDur || 3.5)) : 0;   // 0 before the turn, 1 after
+  let rise = S.riseAt != null ? ease((t - S.riseAt) / (S.riseDur || 3.5)) : 0;   // 0 before the turn, 1 after
+  rise = Math.max(rise, S.warmth || 0);                                            // "warmth": warm glow from the start
   document.getElementById("rise").style.opacity = (rise * (0.75 + 0.25 * e)).toFixed(3);
   const lift = Math.max(endG, fl, rise * 0.4);
   // glitch: colour split + jitter on drum hits, right after an error line finishes, and in the glitch-out ending
@@ -448,7 +457,7 @@ function renderAt(t) {
   const rz = ((cam.roll != null ? cam.roll : -5) + 1.2 * sway * Math.sin(t * 0.5) + 0.5 * punch * Math.sin(t * 37)) * amt;
   const ry = ((cam.yaw != null ? cam.yaw : -16) + 4 * sway * Math.sin(t * 0.33 + 0.7)) * amt;
   const rx = ((cam.pitch != null ? cam.pitch : 14) + 2.5 * sway * Math.sin(t * 0.41)) * amt;
-  const jx = GL ? GL.dx : 0, jy = GL ? GL.dy : 0;
+  const jx = GL ? GL.dx : 0, jy = (GL ? GL.dy : 0) - (S.bounce || 0) * 16 * pulse;   // "bounce": hop up on the beat
   document.getElementById("rig").style.transform = `translate(${ax + jx}px, ${ay + jy}px) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg)`;
   document.getElementById("canvas").style.transform = `scale(${s}) translate(${-cx}px, ${-cy}px)`;
   document.getElementById("dof").style.opacity = 1 - zoomP;

@@ -51,6 +51,9 @@ On Windows, use `python` instead of `python3` in every command.
 - `"mood": "hopeful"`: low to hopeful ("I'll get through this"). Dusk theme (pale blue + starlight gold on navy), soft
   camera. Set `"riseAt"` to the second the song turns hopeful: from there a warm glow fades in, the edges lift and the
   code brightens (`"riseDur"` seconds, default 3.5). Flash the turning line.
+- `"mood": "giddy"`: light, happy, butterflies ("you make me smile"). Honey theme (peach, coral, cream on warm brown),
+  a warm glow from the very start (`"warmth"`, 0..1), and the code hops up on each beat (`"bounce"`). Close-up ending
+  with glow. Flash the chorus's first line.
   Anything set in the JSON overrides the preset. Add new moods to `MOODS` in `template_macro.html`.
 - `"energy"` (written by `tools/energy.py`, run automatically by prepare.py) makes the pulse, glow, camera sway, vignette and
   dust follow the song's loudness and drum hits. `"reactive": 0` turns that off. Older song files: run `python3 tools/energy.py songs/<name>.json`.
@@ -62,7 +65,7 @@ On Windows, use `python` instead of `python3` in every command.
 {
   "style": "macro", "title": "Midnight Commit", "artist": "demo track",
   "lang": "rust",                 // rust | python | js  (sets header line, file extension, keywords)
-  "theme": "neon",                // neon | ember | ice | magnolia | violet | toxin | dusk
+  "theme": "neon",                // neon | ember | ice | magnolia | violet | toxin | dusk | honey
   "audio": "songs/demo_beat.wav", "audioStart": 0,   // audioStart = second in the audio where the clip starts
   "bpm": 88, "beatOffset": 0,     // zoom pulse on the beat (optional)
   "duration": 25,                 // optional; default = last line + 3.5 s outro
@@ -88,6 +91,7 @@ Only use songs the user has rights to (their own, royalty-free, AI-generated, or
 get Content ID claims on YouTube and get muted on TikTok. Never fetch or type out copyrighted lyrics yourself.
 
 ## Files
+- `tools/fetch_audio.py <youtube link>` downloads a song's audio into `inbox/<name>/audio.mp3` and starts its song.txt.
 - `render.py` runs headless Chromium frame by frame and pipes the frames to ffmpeg, then adds the audio. `--preview`, `--fps`, `--from/--to`.
 - `tools/lrc_to_song.py` converts `.lrc` to a song JSON. `tools/make_demo_beat.py` makes a royalty-free test beat.
 - `songs/demo_macro.json` is the reference example of the macro style.
