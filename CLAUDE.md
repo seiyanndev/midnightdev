@@ -70,7 +70,7 @@ On Windows, use `python` instead of `python3` in every command.
 - Instrumental parts: fill them with terminal lines (`"term": true`, `indent` 0), e.g. `$ cargo run --bin <song>`,
   `   Compiling …`, `warning: …`, `error: …`, `     Running …`, one per bar, timed to the beat, with short `d` so they
   stream out. They show as console output (green/yellow/red labels, no line numbers). Keep them under ~26 characters.
-- Story moments (any mood): `"notify": [{"t": 30.4, "title": "Incoming call", "body": "03:00 AM", "dur": 2.6}]` slides a phone
+- Story moments (any mood): `"notify": [{"t": 30.4, "title": "Incoming call", "body": "03:00 AM", "dur": 2.6}]` (add `"kind": "event"` for a calendar alert) slides a phone
   notification in from the top (with a buzz); `"blink": [seconds]` closes the screen like heavy eyelids and opens it again
   (e.g. on "half asleep"). Vocalising ("oh oh oh") can be typed as a counted loop: `for _ in 0..8 { oh!() }`.
 - Every video shows a small, faint `@midnight_devvv` in the lower right (`WATERMARK` in `template_macro.html`).
