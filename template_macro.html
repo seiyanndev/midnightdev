@@ -35,6 +35,9 @@
 .theme-haze { --dust: 200,220,255; --subc: #f2eeff; --bg: #080b12; --halo: #141b2a; --band: rgba(150, 170, 230, 0.20);
   --kw: #c3a6ff; --punct: #8f97ad; --str: #a8f0dc; --num: #ffc2d4; --type: #9fd8ff; --com: #687089;
   --p1: #c3a6ff; --p2: #a8f0dc; --p3: #ffc2d4; }
+.theme-noir { --dust: 255,90,90; --subc: #efe6dc; --bg: #070405; --halo: #1a0a0c; --band: rgba(200, 30, 50, 0.20);
+  --kw: #ff3b4f; --punct: #8a7f7a; --str: #e8d9c4; --num: #ff8a6b; --type: #d9c7b0; --com: #6e5f5c;
+  --p1: #ff3b4f; --p2: #e8d9c4; --p3: #9b8f8a; }
 .theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
 html, body { margin: 0; background: #000; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
@@ -53,6 +56,10 @@ body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", mono
 .cursor { display: inline-block; width: 0; position: relative; }
 .cursor::after { content: ""; position: absolute; left: 2px; top: -66px; width: 9px; height: 84px; background: #f2f4f8; box-shadow: 0 0 18px rgba(255,255,255,0.6); }
 .cursor.off::after { opacity: 0; }
+.trow { font-weight: 400; }
+.tband { position: absolute; left: -4000px; width: 12000px; height: 112px; background: rgba(0,0,0,0.55); border-left: 0; }
+.t-g { color: #6be38a; font-weight: 700; } .t-r { color: #ff4d5e; font-weight: 700; } .t-y { color: #ffc861; font-weight: 700; }
+.t-d { color: #7c7470; } .t-w { color: #efe6dc; }
 .err { text-decoration: underline wavy #ff4d6d; text-decoration-thickness: 4px; text-underline-offset: 12px; color: #ff5c7a !important; }
 
 .chrome { position: absolute; font-size: 46px; font-weight: 400; color: #6b7791; white-space: pre; }
@@ -107,6 +114,11 @@ const MOODS = {
   hopeful: {                              // low to hopeful: soft camera, and from "riseAt" the scene warms like light coming in
     theme: "dusk", ending: "closeup", fadeOut: 2.0, pushIn: 0.07, endGlow: 0.9,
     camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.6, sway: 0.7 },
+    subtitles: false, reactive: 1,
+  },
+  sinister: {                             // dark, gothic, menacing: blood red on black, slow heavy camera, candle-like flicker
+    theme: "noir", ending: "closeup", fadeOut: 2.2, pushIn: 0.07, endGlow: 0.5, flicker: 1, mirror: 1,
+    camera: { roll: -6, yaw: -17, pitch: 14, pulse: 0.8, sway: 0.55 },
     subtitles: false, reactive: 1,
   },
   dreamy: {                               // hazy, lovesick daydream: pastel haze drifting over the code, the camera floats
@@ -189,9 +201,18 @@ function codify(text, lang, seed) {
 const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
   "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
 const PAL0 = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
-const THEME_PAL = { haze: ["#c3a6ff", "#a8f0dc", "#ffc2d4", "#9fd8ff", "#e6d6ff", "#ffe2b8", "#d4f7ff"], retro: ["#5ef2ff", "#ff3fa4", "#ffd06b", "#ff8a5c", "#b388ff", "#7dffd8", "#ffe0f4"], honey: ["#ffe3a3", "#ff9a6b", "#ffc9d6", "#fff0d0", "#ffc06b", "#ffb6a3", "#f6d6ff"], dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
+const THEME_PAL = { noir: ["#efe6dc", "#ff3b4f", "#d9c7b0", "#b8a9a0", "#ff6b5e", "#e8d9c4", "#c9bdb5"], haze: ["#c3a6ff", "#a8f0dc", "#ffc2d4", "#9fd8ff", "#e6d6ff", "#ffe2b8", "#d4f7ff"], retro: ["#5ef2ff", "#ff3fa4", "#ffd06b", "#ff8a5c", "#b388ff", "#7dffd8", "#ffe0f4"], honey: ["#ffe3a3", "#ff9a6b", "#ffc9d6", "#fff0d0", "#ffc06b", "#ffb6a3", "#f6d6ff"], dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
 let PAL = PAL0;
 
+// terminal output line ("term": true): cargo-style colours, no syntax highlighting
+function termHL(src) {
+  let m;
+  if ((m = src.match(/^(\$)(.*)$/))) return `<span class="t-g">$</span><span class="t-w">${esc(m[2])}</span>`;
+  if ((m = src.match(/^(\s*(?:Compiling|Running|Finished|Checking))(.*)$/))) return `<span class="t-g">${esc(m[1])}</span><span class="t-w">${esc(m[2])}</span>`;
+  if ((m = src.match(/^(error(?:\[\w+\])?:?)(.*)$/))) return `<span class="t-r">${esc(m[1])}</span><span class="t-w">${esc(m[2])}</span>`;
+  if ((m = src.match(/^(warning:?)(.*)$/))) return `<span class="t-y">${esc(m[1])}</span><span class="t-w">${esc(m[2])}</span>`;
+  return `<span class="t-d">${esc(src)}</span>`;
+}
 function highlight(src, errWord) {
   let out = "", depth = 0, m;
   const re = /(\/\/.*$|#.*$)|("(?:[^"\\]|\\.)*"?)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][\w]*!?)|(::|->|=>|>=|<=|&&|\|\||==)|([()[\]{}])|(\s+)|(.)/g;
@@ -343,7 +364,7 @@ function init(song) {
     if (L.error === true || (L.error == null && song.autoErrors !== false && i % 5 === 3)) {
       const ids = code.match(/[a-z_][a-z0-9_]{3,}/g) || []; errWord = ids[ids.length - 1] || null;
     } else if (typeof L.error === "string") errWord = L.error;
-    LINES.push({ code, indent, t0: L.t, t1: L.t + d, errWord, out: L.print, text: L.text, cont: L.cont, flash: L.flash });
+    LINES.push({ code, indent, t0: L.t, t1: L.t + d, errWord, out: L.print, text: L.text, cont: L.cont, flash: L.flash, term: L.term });
   });
   const lastL = LINES[LINES.length-1];
   CLOSEUP = song.ending === "closeup";                      // stay on the last lyric, no zoom-out
@@ -369,7 +390,8 @@ function cursorAt(t) {
   for (let i = 0; i < LINES.length; i++) if (t >= LINES[i].t0) ai = i;
   const o = LINES[ai], st = lineState(o, t);
   const n = st ? st.n : 0;
-  return { i: ai, x: GUT + (o.indent * 4 + n) * CW, y: rowY(ai) + LH/2 };
+  const col = o.term ? Math.min(n, 13) : o.indent * 4 + n;      // terminal rows: keep the start (error:/warning:) in frame
+  return { i: ai, x: GUT + col * CW, y: rowY(ai) + LH/2 };
 }
 // critically-damped-looking follow, computed as a weighted look-back (deterministic)
 function camAt(t) {
@@ -400,17 +422,19 @@ function renderAt(t) {
     const y = rowY(i), x = GUT + o.indent * 4 * CW;
     const active = i === cur.i && zoomP < 0.5;
     const blink = !st.done || Math.floor(t * 1000 / 500) % 2 === 0;
-    let body = highlight(st.text, st.done ? o.errWord : null);
+    let body = o.term ? termHL(st.text) : highlight(st.text, st.done ? o.errWord : null);
+    if (o.term) html += `<div class="tband" style="top:${y}px"></div>`;
     if (active) {
-      html += `<div class="band" style="top:${y}px"></div>`;
-      html += `<div class="refl" style="left:${x}px;top:${y + LH*0.78}px">${body}</div>`;
+      if (!o.term) html += `<div class="band" style="top:${y}px"></div>`;
+      const mir = S.mirror && CLOSEUP && i === LINES.length - 1 ? S.mirror * ease((t - o.t1) / 1.2) : 0;   // "mirror"
+      html += `<div class="refl" style="left:${x}px;top:${y + LH*0.78}px${mir ? `;opacity:${(0.26 + 0.42 * mir).toFixed(3)};filter:blur(${(1.5 - 1.1 * mir).toFixed(2)}px)` : ""}">${body}</div>`;
       body += `<span class="cursor${blink ? "" : " off"}"></span>`;
     }
     const dist = Math.abs(i - cur.i);
     const blur = (1 - zoomP) * Math.min(3.2, Math.max(0, dist - 1) * 1.1);
     const op = active ? 1 : (1 - zoomP) * Math.max(0.55, 1 - dist * 0.09) + zoomP;
-    html += `<div class="gut" style="left:0;top:${y}px">${i+1}</div>`;
-    html += `<div class="row" style="left:${x}px;top:${y}px;opacity:${op};filter:blur(${blur}px)">${body}</div>`;
+    if (!o.term) html += `<div class="gut" style="left:0;top:${y}px">${i+1}</div>`;
+    html += `<div class="row${o.term ? " trow" : ""}" style="left:${x}px;top:${y}px;opacity:${op};filter:blur(${blur}px)">${body}</div>`;
   });
 
   // terminal (outro)
@@ -461,6 +485,8 @@ function renderAt(t) {
     }
   }
   const lift = Math.max(endG, fl, rise * 0.4, surge);
+  const flk = S.flicker ? S.flicker * Math.max(0, Math.sin(t * 2.3) * Math.sin(t * 5.1 + 1.3) * Math.sin(t * 0.7 + 2)) : 0;   // "flicker"
+
   if (S.haze) {
     const hz = document.getElementById("haze"), ax1 = 40 + 14 * Math.sin(t * 0.21), ay1 = 38 + 8 * Math.sin(t * 0.17 + 1);
     const ax2 = 62 + 12 * Math.sin(t * 0.19 + 2), ay2 = 52 + 9 * Math.sin(t * 0.23);
@@ -479,7 +505,7 @@ function renderAt(t) {
   }
   const GL = gl > 0.04 ? (() => { const r2 = rng(Math.floor(t * 30) * 31 + 7); return { dx: (r2() - 0.5) * 34 * gl, dy: (r2() - 0.5) * 10 * gl, sp: 4 + 14 * gl }; })() : null;
   document.getElementById("canvas").style.setProperty("--glow", `${((R ? 11 + 16 * eF : 16) + 20 * endG + 26 * fl + 30 * surge + 10 * (S.haze || 0)).toFixed(1)}px`);
-  document.getElementById("canvas").style.filter = (lift || dark ? `brightness(${((1 + 0.18 * endG + 0.32 * fl + 0.10 * rise + 0.3 * surge) * (1 - 0.88 * dark)).toFixed(3)}) ` : "")
+  document.getElementById("canvas").style.filter = (lift || dark || flk ? `brightness(${((1 + 0.18 * endG + 0.32 * fl + 0.10 * rise + 0.3 * surge) * (1 - 0.88 * dark) * (1 - 0.22 * flk)).toFixed(3)}) ` : "")
     + (GL ? `drop-shadow(${GL.sp.toFixed(1)}px 0 0 rgba(255,30,80,0.75)) drop-shadow(${(-GL.sp).toFixed(1)}px 0 0 rgba(0,240,255,0.6))` : "");
   const punch = (S.hitPunch || 0) * hit;
   // overview framing for the zoom-out: whole code + terminal

@@ -12,7 +12,7 @@ them), ask the user to upload the MP3 instead.
 
 Work from the project root. Do every step without stopping to ask, unless a step below says to ask.
 Never cut, splice or skip parts of the song's audio inside the clip (e.g. a long instrumental between lyric lines):
-keep the section uncut, even if the clip gets long. If it would go past ~60 s, mention the length to the user, don't trim it.
+keep the section uncut, even if the clip gets long. Fill instrumental gaps with `"term": true` terminal lines (see CLAUDE.md). If it would go past ~60 s, mention the length to the user, don't trim it.
 If the user didn't name a folder, process every folder in `inbox/` (skip `_example`) that has no `out/<name>.mp4` yet.
 
 ## 1. Prepare timing
@@ -28,7 +28,7 @@ and prints a report. Read the report:
 
 ## 1b. Pick the mood
 If song.txt has no `mood:`, read the lyrics and the tempo and set `"mood"` in the JSON yourself. Available: `heartbreak`
-(sad, longing, breakup, slow ballads), `devotion` (steady love, loyalty, "nothing can break us"), `yearning` (crush, pining, wanting someone who is with someone else; mark 2-3 hook lines `"flash": true`), `unraveled` (toxic, anxious, self-destructive, "poison", "falling apart"), `hopeful` (sad start that turns hopeful; set `"riseAt"` to the turn), `giddy` (light, happy, sweet love, butterflies), `groove` (confident, flirty, retro/funky love songs; `"lightsOut"` for a lights-off moment), `dreamy` (hazy, lovesick indie/dream pop, secret crush). For a mood that has no preset yet, leave `"mood"` out and pick `theme` by hand.
+(sad, longing, breakup, slow ballads), `devotion` (steady love, loyalty, "nothing can break us"), `yearning` (crush, pining, wanting someone who is with someone else; mark 2-3 hook lines `"flash": true`), `unraveled` (toxic, anxious, self-destructive, "poison", "falling apart"), `hopeful` (sad start that turns hopeful; set `"riseAt"` to the turn), `giddy` (light, happy, sweet love, butterflies), `groove` (confident, flirty, retro/funky love songs; `"lightsOut"` for a lights-off moment), `dreamy` (hazy, lovesick indie/dream pop, secret crush), `sinister` (dark, gothic, menacing). For a mood that has no preset yet, leave `"mood"` out and pick `theme` by hand.
 The mood preset only fills defaults; any field set in the JSON wins.
 
 ## 2. Write the code for every line (the most important step)
