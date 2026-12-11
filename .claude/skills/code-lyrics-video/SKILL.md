@@ -67,7 +67,7 @@ python3 render.py songs/<name>.json
 Output: `out/<name>.mp4` (1080x1920, 30 fps). The render takes about 13 s per second of video. Use a long timeout, or run it in the background.
 
 ## 5. Post kit
-Write `out/<name>.txt` with: a short hook title (under 60 characters), a one-line caption, and 8–12 hashtags
+Write `out/<name>.txt` with: a short hook title (under 60 characters), a one-line caption, and exactly 5 hashtags (`#codelyrics #coding #<songtitle> #<artist> #<genre or mood>`; never more than 5)
 (#codelyrics #coding #programmer #lyrics plus the song and genre tags).
 
 ## 6. Report
