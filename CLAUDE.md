@@ -62,12 +62,17 @@ On Windows, use `python` instead of `python3` in every command.
 - `"mood": "sinister"`: dark, gothic, menacing (devil, poison, violence). Noir theme (blood red, bone white, ash on
   black), slow heavy camera, a candle-like flicker (`"flicker"`), and at the close-up ending the last line's reflection
   turns clear like a mirror (`"mirror"`).
+- `"mood": "sleepless"`: hushed 3 AM lo-fi / bedroom pop (late-night calls, half asleep, quietly sad). Lofi theme
+  (moonlight blue + lamp amber + dusty rose on slate), faint film grain (`"grain"`), slow drowsy camera.
   Anything set in the JSON overrides the preset. Add new moods to `MOODS` in `template_macro.html`.
 - `"energy"` (written by `tools/energy.py`, run automatically by prepare.py) makes the pulse, glow, camera sway, vignette and
   dust follow the song's loudness and drum hits. `"reactive": 0` turns that off. Older song files: run `python3 tools/energy.py songs/<name>.json`.
 - Instrumental parts: fill them with terminal lines (`"term": true`, `indent` 0), e.g. `$ cargo run --bin <song>`,
   `   Compiling …`, `warning: …`, `error: …`, `     Running …`, one per bar, timed to the beat, with short `d` so they
   stream out. They show as console output (green/yellow/red labels, no line numbers). Keep them under ~26 characters.
+- Story moments (any mood): `"notify": [{"t": 30.4, "title": "Incoming call", "body": "03:00 AM", "dur": 2.6}]` slides a phone
+  notification in from the top (with a buzz); `"blink": [seconds]` closes the screen like heavy eyelids and opens it again
+  (e.g. on "half asleep"). Vocalising ("oh oh oh") can be typed as a counted loop: `for _ in 0..8 { oh!() }`.
 - Every video shows a small, faint `@midnight_devvv` in the lower right (`WATERMARK` in `template_macro.html`).
   `"watermark": "other text"` changes it for one song, `"watermark": ""` hides it.
 - `"subtitles": true` shows the plain lyric under the code, words lighting up as they're typed (off by default).
@@ -78,7 +83,7 @@ On Windows, use `python` instead of `python3` in every command.
 {
   "style": "macro", "title": "Midnight Commit", "artist": "demo track",
   "lang": "rust",                 // rust | python | js  (sets header line, file extension, keywords)
-  "theme": "neon",                // neon | ember | ice | magnolia | violet | toxin | dusk | honey | retro | haze | noir
+  "theme": "neon",                // neon | ember | ice | magnolia | violet | toxin | dusk | honey | retro | haze | noir | lofi
   "audio": "songs/demo_beat.wav", "audioStart": 0,   // audioStart = second in the audio where the clip starts
   "bpm": 88, "beatOffset": 0,     // zoom pulse on the beat (optional)
   "duration": 25,                 // optional; default = last line + 3.5 s outro

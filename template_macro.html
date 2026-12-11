@@ -38,6 +38,9 @@
 .theme-noir { --dust: 255,90,90; --subc: #efe6dc; --bg: #070405; --halo: #1a0a0c; --band: rgba(200, 30, 50, 0.20);
   --kw: #ff3b4f; --punct: #8a7f7a; --str: #e8d9c4; --num: #ff8a6b; --type: #d9c7b0; --com: #6e5f5c;
   --p1: #ff3b4f; --p2: #e8d9c4; --p3: #9b8f8a; }
+.theme-lofi { --dust: 220,230,240; --subc: #e6edf2; --bg: #0b0e12; --halo: #151b22; --band: rgba(150, 170, 190, 0.16);
+  --kw: #e8a87c; --punct: #7d8590; --str: #c3d6e0; --num: #e7b4b4; --type: #a9c5d6; --com: #66717c;
+  --p1: #e8a87c; --p2: #c3d6e0; --p3: #e7b4b4; }
 .theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
 html, body { margin: 0; background: #000; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
@@ -83,6 +86,18 @@ body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", mono
 #haze { position: absolute; inset: -10%; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
 #wm { position: absolute; right: 54px; bottom: 92px; font-family: "JBM", monospace; font-weight: 700; font-size: 32px;
   letter-spacing: 1px; color: #fff; opacity: 0.22; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+#grain { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; opacity: 0; mix-blend-mode: overlay; }
+.lid { position: absolute; left: 0; right: 0; height: 0; background: #000; pointer-events: none; }
+#lidT { top: 0; } #lidB { bottom: 0; }
+#toast { position: absolute; left: 70px; right: 70px; top: 230px; height: 176px; border-radius: 44px; display: none;
+  background: rgba(28, 31, 38, 0.92); box-shadow: 0 18px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #fff; }
+#toast .ic { position: absolute; left: 34px; top: 34px; width: 108px; height: 108px; border-radius: 54px; background: #34c759; }
+#toast .ic svg, #toast .bt svg { position: absolute; inset: 0; margin: auto; }
+#toast .t1 { position: absolute; left: 172px; top: 40px; font-size: 44px; font-weight: 700; letter-spacing: 0.3px; }
+#toast .t2 { position: absolute; left: 172px; top: 98px; font-size: 34px; color: #a3a9b4; }
+#toast .bt { position: absolute; top: 44px; width: 88px; height: 88px; border-radius: 44px; }
+#toast .no { right: 140px; background: #ff3b30; } #toast .ok { right: 34px; background: #34c759; }
 #fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
 </style>
 </head>
@@ -96,6 +111,11 @@ body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", mono
   <div id="sub"></div>
   <div id="haze"></div>
   <div id="wm"></div>
+  <canvas id="grain" width="270" height="480"></canvas>
+  <div id="toast"><div class="ic"><svg width="52" height="52" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div><div class="t1"></div><div class="t2"></div>
+    <div class="bt no"><svg width="44" height="44" viewBox="0 0 24 24" style="transform:rotate(135deg)"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div>
+    <div class="bt ok"><svg width="44" height="44" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div></div>
+  <div class="lid" id="lidT"></div><div class="lid" id="lidB"></div>
   <div id="fade"></div>
 </div>
 <script>
@@ -119,6 +139,11 @@ const MOODS = {
   sinister: {                             // dark, gothic, menacing: blood red on black, slow heavy camera, candle-like flicker
     theme: "noir", ending: "closeup", fadeOut: 2.2, pushIn: 0.07, endGlow: 0.5, flicker: 1, mirror: 1,
     camera: { roll: -6, yaw: -17, pitch: 14, pulse: 0.8, sway: 0.55 },
+    subtitles: false, reactive: 1,
+  },
+  sleepless: {                            // hushed 3 AM lo-fi: moonlight + lamp colours, film grain, slow drowsy camera
+    theme: "lofi", ending: "closeup", fadeOut: 2.0, pushIn: 0.07, endGlow: 0.4, grain: 1,
+    camera: { roll: -3, yaw: -13, pitch: 12, pulse: 0.5, sway: 0.6 },
     subtitles: false, reactive: 1,
   },
   dreamy: {                               // hazy, lovesick daydream: pastel haze drifting over the code, the camera floats
@@ -201,7 +226,7 @@ function codify(text, lang, seed) {
 const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
   "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
 const PAL0 = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
-const THEME_PAL = { noir: ["#efe6dc", "#ff3b4f", "#d9c7b0", "#b8a9a0", "#ff6b5e", "#e8d9c4", "#c9bdb5"], haze: ["#c3a6ff", "#a8f0dc", "#ffc2d4", "#9fd8ff", "#e6d6ff", "#ffe2b8", "#d4f7ff"], retro: ["#5ef2ff", "#ff3fa4", "#ffd06b", "#ff8a5c", "#b388ff", "#7dffd8", "#ffe0f4"], honey: ["#ffe3a3", "#ff9a6b", "#ffc9d6", "#fff0d0", "#ffc06b", "#ffb6a3", "#f6d6ff"], dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
+const THEME_PAL = { lofi: ["#d7e1ea", "#e8a87c", "#c3d6e0", "#e7b4b4", "#a9c5d6", "#f0d6b0", "#b9c9d6"], noir: ["#efe6dc", "#ff3b4f", "#d9c7b0", "#b8a9a0", "#ff6b5e", "#e8d9c4", "#c9bdb5"], haze: ["#c3a6ff", "#a8f0dc", "#ffc2d4", "#9fd8ff", "#e6d6ff", "#ffe2b8", "#d4f7ff"], retro: ["#5ef2ff", "#ff3fa4", "#ffd06b", "#ff8a5c", "#b388ff", "#7dffd8", "#ffe0f4"], honey: ["#ffe3a3", "#ff9a6b", "#ffc9d6", "#fff0d0", "#ffc06b", "#ffb6a3", "#f6d6ff"], dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
 let PAL = PAL0;
 
 // terminal output line ("term": true): cargo-style colours, no syntax highlighting
@@ -322,6 +347,36 @@ function renderDust(t, e, focusY) {
     g.fillStyle = grd; g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
   }
   g.globalCompositeOperation = "source-over";
+}
+
+// "grain": lo-fi film grain; "blink": [t] heavy-eyelid blink; "notify": [{t, title, body, dur}] phone notification
+function renderLofi(t) {
+  const gc = document.getElementById("grain");
+  if (S.grain) {
+    const g = gc.getContext("2d"), img = g.createImageData(270, 480), r = rng(Math.floor(t * 30) * 7 + 3), d = img.data;
+    for (let k = 0; k < d.length; k += 4) { const v = r() * 255; d[k] = d[k+1] = d[k+2] = v; d[k+3] = 255; }
+    g.putImageData(img, 0, 0); gc.style.opacity = (0.10 * S.grain).toFixed(3);
+  }
+  let lid = 0;
+  for (const b of (S.blink || [])) {
+    const u = t - b;
+    if (u >= 0 && u < 1.5) lid = Math.max(lid, u < 0.4 ? ease(u / 0.4) : u < 0.65 ? 1 : 1 - ease((u - 0.65) / 0.85));
+  }
+  const h = (lid * 0.47 * 1920).toFixed(1) + "px";
+  document.getElementById("lidT").style.height = h; document.getElementById("lidB").style.height = h;
+  const ts = document.getElementById("toast"); let shown = false;
+  for (const n of (S.notify || [])) {
+    const u = t - n.t, dur = n.dur || 2.8;
+    if (u >= 0 && u < dur + 0.5) {
+      shown = true;
+      const inP = ease(u / 0.45), outP = ease((u - dur) / 0.45), y = -420 * (1 - inP) - 420 * outP;
+      const buzz = u < dur ? Math.sin(u * 60) * 5 * Math.max(0, Math.sin(u * Math.PI * 1.4)) ** 8 : 0;   // phone buzz
+      ts.style.transform = `translate(${buzz.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      ts.querySelector(".t1").textContent = n.title || "Incoming call";
+      ts.querySelector(".t2").textContent = n.body || "";
+    }
+  }
+  ts.style.display = shown ? "block" : "none";
 }
 
 function init(song) {
@@ -529,6 +584,7 @@ function renderAt(t) {
   document.getElementById("dof").style.opacity = 1 - zoomP;
   document.getElementById("vig").style.opacity = Math.min(1, (1 - zoomP * 0.6) * (R ? 1.08 - 0.3 * e : 1) * (1 - 0.3 * rise) + 0.5 * dark);
   renderDust(t, e, ay - 60);
+  renderLofi(t);
   renderSub(t);
   document.getElementById("fade").style.opacity = Math.max(1 - t / 0.45, clamp((t - (DUR - FADE)) / FADE, 0, 1));
   return true;
