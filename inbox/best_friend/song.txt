@@ -1,0 +1,21 @@
+title: Best Friend
+artist: Rex Orange County
+# audio: clip.mp3 is spliced from audio.mp3: 2:48.4-3:32.18, then 3:58.86-4:15.0 (64 beats of instrumental cut, on the beat)
+lang: rust
+mood: yearning
+style: macro
+language: en
+---
+I say that I'm happy
+I say that I'm happy
+But no, no, no, no
+No, no, no
+Oh, I still wanna be your favorite boy
+I wanna be the one that makes your day
+The one you think about as you lie awake
+And I can't wait to be your number, your number one
+I'll be your biggest fan and you'll be mine
+But I still wanna break your heart and make you cry
+I still wanna be your favorite boy
+I wanna be the one
+I might just be the one
