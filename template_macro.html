@@ -32,6 +32,9 @@
 .theme-retro { --dust: 255,120,200; --subc: #ffe8f6; --bg: #0b0613; --halo: #1e0e2e; --band: rgba(255, 60, 170, 0.22);
   --kw: #ff3fa4; --punct: #9a8fb5; --str: #5ef2ff; --num: #ffa24c; --type: #b388ff; --com: #6b5a8a;
   --p1: #5ef2ff; --p2: #ff3fa4; --p3: #ffd06b; }
+.theme-haze { --dust: 200,220,255; --subc: #f2eeff; --bg: #080b12; --halo: #141b2a; --band: rgba(150, 170, 230, 0.20);
+  --kw: #c3a6ff; --punct: #8f97ad; --str: #a8f0dc; --num: #ffc2d4; --type: #9fd8ff; --com: #687089;
+  --p1: #c3a6ff; --p2: #a8f0dc; --p3: #ffc2d4; }
 .theme-ice    { --dust: 190,225,255; --subc: #e2f1ff; --bg: #070d14; --band: rgba(60, 120, 170, 0.32); --kw: #7aa2ff; --str: #9ef0ff; --type: #b4a7ff; }
 html, body { margin: 0; background: #000; }
 body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", monospace; }
@@ -70,6 +73,9 @@ body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", mono
   font-size: 50px; line-height: 70px; letter-spacing: 0.5px; color: var(--subc, #f3e6dc); white-space: normal;
   text-shadow: 0 0 22px color-mix(in srgb, var(--subc, #f3e6dc) 45%, transparent), 0 2px 6px rgba(0,0,0,0.9); }
 #sub .w { transition: none; }
+#haze { position: absolute; inset: -10%; pointer-events: none; opacity: 0; mix-blend-mode: screen; }
+#wm { position: absolute; right: 54px; bottom: 92px; font-family: "JBM", monospace; font-weight: 700; font-size: 32px;
+  letter-spacing: 1px; color: #fff; opacity: 0.22; pointer-events: none; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
 #fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
 </style>
 </head>
@@ -81,12 +87,15 @@ body { width: 1080px; height: 1920px; overflow: hidden; font-family: "JBM", mono
   <div id="rise"></div>
   <canvas id="fx" width="1080" height="1920"></canvas>
   <div id="sub"></div>
+  <div id="haze"></div>
+  <div id="wm"></div>
   <div id="fade"></div>
 </div>
 <script>
 /* Macro "code lyrics" style: lyrics rewritten as code, typed in an extreme close-up
    that follows the cursor, with depth of field, active-line band + reflection,
    and a zoom-out to the terminal at the end. renderAt(t) is a pure function of t. */
+const WATERMARK = "@midnight_devvv";                  // small handle in the lower right of every video; "watermark": "" hides it
 let S, LINES = [], DUR = 0, CW = 46.8, LH = 112, GUT = 180, OUT0 = 0, CLOSEUP = false, LAST0 = 0, FADE = 0.5;
 /* ---- mood presets: defaults only, anything set in the song JSON wins ---- */
 const MOODS = {
@@ -98,6 +107,11 @@ const MOODS = {
   hopeful: {                              // low to hopeful: soft camera, and from "riseAt" the scene warms like light coming in
     theme: "dusk", ending: "closeup", fadeOut: 2.0, pushIn: 0.07, endGlow: 0.9,
     camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.6, sway: 0.7 },
+    subtitles: false, reactive: 1,
+  },
+  dreamy: {                               // hazy, lovesick daydream: pastel haze drifting over the code, the camera floats
+    theme: "haze", ending: "closeup", fadeOut: 1.8, pushIn: 0.06, endGlow: 0.7, haze: 1, float: 1,
+    camera: { roll: -4, yaw: -14, pitch: 12, pulse: 0.7, sway: 0.8 },
     subtitles: false, reactive: 1,
   },
   groove: {                               // confident, flirty, retro night-out: neon retro colours, the camera sways side to side on the beat
@@ -175,7 +189,7 @@ function codify(text, lang, seed) {
 const KW = new Set(("use fn let mut pub impl struct enum match if else return loop while for in as mod crate self Self where async await move ref dyn const static type trait unsafe " +
   "def class import from var function new this true false None True False null undefined lambda yield try catch except throw raise").split(" "));
 const PAL0 = ["#ffd75e", "#56d4e8", "#ffab5e", "#d58cff", "#47d6a8", "#7cc4ff", "#ffcf8a"];
-const THEME_PAL = { retro: ["#5ef2ff", "#ff3fa4", "#ffd06b", "#ff8a5c", "#b388ff", "#7dffd8", "#ffe0f4"], honey: ["#ffe3a3", "#ff9a6b", "#ffc9d6", "#fff0d0", "#ffc06b", "#ffb6a3", "#f6d6ff"], dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
+const THEME_PAL = { haze: ["#c3a6ff", "#a8f0dc", "#ffc2d4", "#9fd8ff", "#e6d6ff", "#ffe2b8", "#d4f7ff"], retro: ["#5ef2ff", "#ff3fa4", "#ffd06b", "#ff8a5c", "#b388ff", "#7dffd8", "#ffe0f4"], honey: ["#ffe3a3", "#ff9a6b", "#ffc9d6", "#fff0d0", "#ffc06b", "#ffb6a3", "#f6d6ff"], dusk: ["#dfe6ff", "#ffd98f", "#b9c6ff", "#ffe9c2", "#a6d8ff", "#ffc8a8", "#f3f0ff"], toxin: ["#c8ff5a", "#7dffb0", "#e8ff9a", "#5cf2c8", "#d4ff3d", "#9effd0", "#f0ffb8"], violet: ["#e6ccff", "#ff6fb5", "#b48cff", "#7ee0ff", "#ffa3d1", "#c99cff", "#ffd6f2"], magnolia: ["#ffe1ea", "#ff8fbd", "#ffd49e", "#d7a3ff", "#ffad86", "#ff6fa8", "#fff1de"] };
 let PAL = PAL0;
 
 function highlight(src, errWord) {
@@ -294,6 +308,7 @@ function init(song) {
   applyMood(song);
   ENV = prepEnergy(song.energy);
   document.body.className = "theme-" + (song.theme || "neon");
+  document.getElementById("wm").textContent = song.watermark != null ? song.watermark : WATERMARK;
   PAL = THEME_PAL[song.theme] || PAL0;
   const lang = song.lang || "rust";
   const ext = { rust: "rs", python: "py", js: "ts" }[lang] || "rs";
@@ -446,6 +461,13 @@ function renderAt(t) {
     }
   }
   const lift = Math.max(endG, fl, rise * 0.4, surge);
+  if (S.haze) {
+    const hz = document.getElementById("haze"), ax1 = 40 + 14 * Math.sin(t * 0.21), ay1 = 38 + 8 * Math.sin(t * 0.17 + 1);
+    const ax2 = 62 + 12 * Math.sin(t * 0.19 + 2), ay2 = 52 + 9 * Math.sin(t * 0.23);
+    hz.style.background = `radial-gradient(ellipse 45% 22% at ${ax1.toFixed(1)}% ${ay1.toFixed(1)}%, rgba(190,160,255,0.30), rgba(0,0,0,0) 70%),`
+      + `radial-gradient(ellipse 40% 20% at ${ax2.toFixed(1)}% ${ay2.toFixed(1)}%, rgba(150,240,210,0.22), rgba(0,0,0,0) 70%)`;
+    hz.style.opacity = (S.haze * (0.75 + 0.35 * e)).toFixed(3);
+  }
   // glitch: colour split + jitter on drum hits, right after an error line finishes, and in the glitch-out ending
   let gl = 0;
   if (S.glitch) {
@@ -456,7 +478,7 @@ function renderAt(t) {
     gl *= S.glitch;
   }
   const GL = gl > 0.04 ? (() => { const r2 = rng(Math.floor(t * 30) * 31 + 7); return { dx: (r2() - 0.5) * 34 * gl, dy: (r2() - 0.5) * 10 * gl, sp: 4 + 14 * gl }; })() : null;
-  document.getElementById("canvas").style.setProperty("--glow", `${((R ? 11 + 16 * eF : 16) + 20 * endG + 26 * fl + 30 * surge).toFixed(1)}px`);
+  document.getElementById("canvas").style.setProperty("--glow", `${((R ? 11 + 16 * eF : 16) + 20 * endG + 26 * fl + 30 * surge + 10 * (S.haze || 0)).toFixed(1)}px`);
   document.getElementById("canvas").style.filter = (lift || dark ? `brightness(${((1 + 0.18 * endG + 0.32 * fl + 0.10 * rise + 0.3 * surge) * (1 - 0.88 * dark)).toFixed(3)}) ` : "")
     + (GL ? `drop-shadow(${GL.sp.toFixed(1)}px 0 0 rgba(255,30,80,0.75)) drop-shadow(${(-GL.sp).toFixed(1)}px 0 0 rgba(0,240,255,0.6))` : "");
   const punch = (S.hitPunch || 0) * hit;
@@ -474,7 +496,8 @@ function renderAt(t) {
   const rz = ((cam.roll != null ? cam.roll : -5) + 1.2 * sway * Math.sin(t * 0.5) + 0.5 * punch * Math.sin(t * 37) + 1.1 * sw) * amt;
   const ry = ((cam.yaw != null ? cam.yaw : -16) + 4 * sway * Math.sin(t * 0.33 + 0.7)) * amt;
   const rx = ((cam.pitch != null ? cam.pitch : 14) + 2.5 * sway * Math.sin(t * 0.41)) * amt;
-  const jx = (GL ? GL.dx : 0) + 12 * sw, jy = (GL ? GL.dy : 0) - (S.bounce || 0) * 16 * pulse;   // "bounce": hop up on the beat
+  const fx = (S.float || 0) * 14 * Math.sin(t * 0.6 + 0.4), fy = (S.float || 0) * 18 * Math.sin(t * 0.9);   // "float": dreamy drift
+  const jx = (GL ? GL.dx : 0) + 12 * sw + fx, jy = (GL ? GL.dy : 0) - (S.bounce || 0) * 16 * pulse + fy;   // "bounce": hop up on the beat
   document.getElementById("rig").style.transform = `translate(${ax + jx}px, ${ay + jy}px) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg)`;
   document.getElementById("canvas").style.transform = `scale(${s}) translate(${-cx}px, ${-cy}px)`;
   document.getElementById("dof").style.opacity = 1 - zoomP;

@@ -1,0 +1,21 @@
+title: Harvey
+artist: Her's
+start: 1:43.0
+end: 2:18.8
+lang: rust
+mood: dreamy
+style: macro
+language: en
+---
+(Yeah, I get it)
+(You wanna see)
+(What it is)
+(Him and me)
+Harvey
+Nobody knows what I see
+Nobody knows I'm waiting
+Waiting for you to call
+Harvey
+Nobody knows what I see
+Everyone thinks I'm crazy
+Crazy for you, oh boy

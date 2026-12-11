@@ -57,9 +57,13 @@ On Windows, use `python` instead of `python3` in every command.
 - `"mood": "groove"`: confident, flirty, retro night-out love songs. Retro theme (hot magenta, cyan, sunset orange on
   deep purple), the camera sways side to side on the beat (`"swing"`, needs `bpm`), close-up ending with glow.
   `"lightsOut": [seconds]` cuts the screen dark for a moment, then the neon comes back with a glow surge (e.g. on "kill the lights").
+- `"mood": "dreamy"`: hazy, lovesick daydream (indie/dream pop, secret crush). Haze theme (lavender, mint, pink on
+  dusky navy), pastel haze drifting over the code (`"haze"`, 0..1), the camera floats (`"float"`), close-up ending.
   Anything set in the JSON overrides the preset. Add new moods to `MOODS` in `template_macro.html`.
 - `"energy"` (written by `tools/energy.py`, run automatically by prepare.py) makes the pulse, glow, camera sway, vignette and
   dust follow the song's loudness and drum hits. `"reactive": 0` turns that off. Older song files: run `python3 tools/energy.py songs/<name>.json`.
+- Every video shows a small, faint `@midnight_devvv` in the lower right (`WATERMARK` in `template_macro.html`).
+  `"watermark": "other text"` changes it for one song, `"watermark": ""` hides it.
 - `"subtitles": true` shows the plain lyric under the code, words lighting up as they're typed (off by default).
   Split parts of one lyric line carry `"cont": true` so they show as one phrase.
 
@@ -68,7 +72,7 @@ On Windows, use `python` instead of `python3` in every command.
 {
   "style": "macro", "title": "Midnight Commit", "artist": "demo track",
   "lang": "rust",                 // rust | python | js  (sets header line, file extension, keywords)
-  "theme": "neon",                // neon | ember | ice | magnolia | violet | toxin | dusk | honey | retro
+  "theme": "neon",                // neon | ember | ice | magnolia | violet | toxin | dusk | honey | retro | haze
   "audio": "songs/demo_beat.wav", "audioStart": 0,   // audioStart = second in the audio where the clip starts
   "bpm": 88, "beatOffset": 0,     // zoom pulse on the beat (optional)
   "duration": 25,                 // optional; default = last line + 3.5 s outro
