@@ -11,6 +11,8 @@ writes song.txt with title/artist. If it fails (YouTube blocks many server netwo
 them), ask the user to upload the MP3 instead.
 
 Work from the project root. Do every step without stopping to ask, unless a step below says to ask.
+Never cut, splice or skip parts of the song's audio inside the clip (e.g. a long instrumental between lyric lines):
+keep the section uncut, even if the clip gets long. If it would go past ~60 s, mention the length to the user, don't trim it.
 If the user didn't name a folder, process every folder in `inbox/` (skip `_example`) that has no `out/<name>.mp4` yet.
 
 ## 1. Prepare timing
